@@ -4,7 +4,7 @@
 
 - **Category:** Getting Started
 - **Read Time:** 5 min
-- **Last Updated:** 2026-10-20
+- **Last Updated:** 2026-12-05
 
 ## Prerequisites
 
@@ -17,12 +17,16 @@ Before integrating Kromium, ensure your environment meets the minimum runtime re
 
 ## Adding Gradle Dependencies
 
-Add Kromium to your build.gradle.kts using either Gradle Version Catalog or direct coordinates.
+Add Kromium from Maven Central to your build.gradle.kts using either Gradle Version Catalog or direct coordinates.
 
 ```kotlin
 // build.gradle.kts
+repositories {
+    mavenCentral()
+}
+
 dependencies {
-    val kromiumVersion = "1.0.0.150-b16"
+    val kromiumVersion = "1.0.0.150-b21"
     
     implementation("org.daviante.kromium:kromium-api:$kromiumVersion")
     implementation("org.daviante.kromium:kromium-provider-jcef:$kromiumVersion")

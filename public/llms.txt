@@ -6,7 +6,7 @@
 - **Rendering:** Decoupled Off-Screen Rendering (OSR) with direct BGRA pixel buffer streaming
 - **Desktop UI Frameworks:** Jetpack Compose Multiplatform, Java Swing, OpenJFX / JavaFX, Eclipse SWT, Pure Java AWT
 - **Supported Platforms:** Windows (x64, ARM64), macOS (Intel x64, Apple Silicon ARM64), Linux (x64, ARM64)
-- **Version:** v1.0.0.150-b16
+- **Version:** v1.0.0.150-b21
 - **Maven Group:** `org.daviante.kromium`
 - **GitHub:** https://github.com/daviante-org/kromium
 - **Documentation Portal:** https://kromium.daviante.org
@@ -17,7 +17,7 @@
 ## Guides
 - [5-Minute Quickstart Guide](/llms/guides/quickstart.md): Add Kromium to your Gradle project, bootstrap the Chromium engine, and create your first browser instance.
 - [Multi-Framework UI Integration Guide](/llms/guides/ui-frameworks.md): Learn how to embed Kromium's off-screen rendering (OSR) surface in Jetpack Compose, Swing, JavaFX, SWT, and AWT.
-- [Cloudflare R2 Maven Repository Guide](/llms/guides/r2-maven-repository.md): How Kromium packages are published to Cloudflare R2 and how downstream projects configure their Maven / Gradle builds.
+- [Maven Central Repository Guide](/llms/guides/maven-central.md): How Kromium packages are published to Maven Central via Sonatype Central Portal and how downstream projects configure their Maven / Gradle builds.
 - [Web Automation & DOM Interaction API](/llms/guides/automation.md): Playwright-inspired automation engine for SPAs, MutationObserver-backed waiting, form filling, and keystroke dispatch.
 - [Enterprise Networking & Proxies API](/llms/guides/proxy-configuration.md): Configure HTTP, HTTPS, SOCKS5, and PAC proxies, remote DNS leak protection, and dynamic proxy switching.
 - [Downloads, Permissions & SSL Security API](/llms/guides/security-sandboxing.md): Intercept downloads, handle camera/microphone permissions, and enforce SSL certificate policies and domain whitelists.

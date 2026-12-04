@@ -22,11 +22,11 @@
           "description": "Embed Kromium in Jetpack Compose, Swing, JavaFX, SWT, and AWT."
         },
         {
-          "id": "r2-maven-repository",
-          "title": "Cloudflare R2 Repository",
-          "path": "/guides/r2-maven-repository",
+          "id": "maven-central",
+          "title": "Maven Central Repository",
+          "path": "/guides/maven-central",
           "type": "guide",
-          "description": "How Kromium packages are hosted and configured from Cloudflare R2."
+          "description": "How Kromium packages are published to and consumed from Maven Central."
         },
         {
           "id": "automation",

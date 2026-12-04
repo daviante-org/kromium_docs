@@ -9,7 +9,7 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       description: 'System requirements, Gradle dependency setup, and your first Compose or Java desktop browser window.',
       links: [
         { label: '5-Minute Quickstart', path: '/guides/quickstart' },
-        { label: 'Cloudflare R2 Repository', path: '/guides/r2-maven-repository' },
+        { label: 'Maven Central Repository', path: '/guides/maven-central' },
         { label: 'Desktop UI Integrations', path: '/guides/ui-frameworks' },
         { label: 'Architecture & Rendering Pipeline', path: '/guides/architecture' },
       ],

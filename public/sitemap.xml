@@ -25,7 +25,7 @@
   <!-- Guides -->
   <url>
     <loc>https://kromium.daviante.org/guides/quickstart</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -36,8 +36,8 @@
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://kromium.daviante.org/guides/r2-maven-repository</loc>
-    <lastmod>2026-09-27</lastmod>
+    <loc>https://kromium.daviante.org/guides/maven-central</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>

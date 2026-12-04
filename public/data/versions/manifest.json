@@ -1,19 +1,40 @@
 {
-  "latestVersion": "v1.0.0.150-b16",
+  "latestVersion": "v1.0.0.150-b21",
   "versions": [
+    {
+      "version": "v1.0.0.150-b21",
+      "name": "v1.0.0.150-b21",
+      "isLatest": true,
+      "releaseDate": "2026-12-05",
+      "notes": "Updated upstream JetBrains JCEF binaries to api-1.21-263-b21. Published to Maven Central under org.daviante.kromium."
+    },
+    {
+      "version": "v1.0.0.150-b20",
+      "name": "v1.0.0.150-b20",
+      "isLatest": false,
+      "releaseDate": "2026-12-05",
+      "notes": "Updated upstream JetBrains JCEF binaries to api-1.21-263-b20. Published to Maven Central under org.daviante.kromium."
+    },
+    {
+      "version": "v1.0.0.150-b18",
+      "name": "v1.0.0.150-b18",
+      "isLatest": false,
+      "releaseDate": "2026-12-05",
+      "notes": "Updated upstream JetBrains JCEF binaries to api-1.21-263-b18. Published to Maven Central under org.daviante.kromium."
+    },
     {
       "version": "v1.0.0.150-b16",
       "name": "v1.0.0.150-b16",
-      "isLatest": true,
+      "isLatest": false,
       "releaseDate": "2026-10-20",
-      "notes": "Patch release updating upstream JetBrains JCEF binaries (api-1.21-263-b16 / 150.0.22), Gradle build caching, and network retry handling. Published to Cloudflare R2 Maven repository at https://repo.daviante.org/artifacts"
+      "notes": "Patch release updating upstream JetBrains JCEF binaries (api-1.21-263-b16 / 150.0.22), Gradle build caching, and network retry handling. Published to Maven Central under org.daviante.kromium."
     },
     {
       "version": "v1.0.0.150-b11",
       "name": "v1.0.0.150-b11",
       "isLatest": false,
       "releaseDate": "2026-09-26",
-      "notes": "Published to Cloudflare R2 Maven repository at https://repo.daviante.org/artifacts"
+      "notes": "Published to Maven Central under org.daviante.kromium."
     }
   ]
 }

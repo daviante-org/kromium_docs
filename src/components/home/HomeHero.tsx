@@ -39,7 +39,7 @@ fun main() = application {
             .build()
         Kromium.createEngine(config, JcefProvider).also { it.initialize() }
     }
-    val browser = remember { engine.createBrowser("https://repo.daviante.org/artifacts") }
+    val browser = remember { engine.createBrowser("https://github.com/daviante-org/kromium") }
 
     Window(onCloseRequest = ::exitApplication, title = "Kromium Compose Desktop") {
         KromiumView(
@@ -77,7 +77,7 @@ public class SwingApp {
             KromiumEngine engine = Kromium.createEngine(config, JcefProvider.INSTANCE);
             engine.initialize();
 
-            KromiumBrowser browser = engine.createBrowser("https://repo.daviante.org/artifacts");
+            KromiumBrowser browser = engine.createBrowser("https://github.com/daviante-org/kromium");
             KromiumSwingCanvas canvas = new KromiumSwingCanvas(browser);
 
             JFrame frame = new JFrame("Kromium Swing Browser");
@@ -98,7 +98,6 @@ public class SwingApp {
       language: 'kotlin',
       code: `repositories {
     mavenCentral()
-    maven("https://repo.daviante.org/artifacts")
 }
 
 dependencies {

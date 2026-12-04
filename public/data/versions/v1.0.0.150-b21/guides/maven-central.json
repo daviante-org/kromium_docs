@@ -1,0 +1,27 @@
+{
+  "id": "maven-central",
+  "title": "Maven Central Repository Guide",
+  "summary": "How Kromium packages are published to Maven Central via Sonatype Central Portal and how downstream projects configure their Maven / Gradle builds.",
+  "category": "Deployment",
+  "readTime": "4 min",
+  "lastUpdated": "2026-12-05",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview & Architecture",
+      "content": "Kromium publishes all official modules directly to **Maven Central** under the verified `org.daviante` namespace (`org.daviante.kromium:*`) via Sonatype Central Portal.\n\n### Benefits of Maven Central\n- **Zero Extra Configuration:** Works out of the box with `mavenCentral()` — no custom repository URLs or authentication tokens required.\n- **Cryptographically Signed:** Every JAR, sources JAR, javadoc JAR, and POM is GPG-signed.\n- **Immutable & Enterprise-Ready:** Permanent, globally cached artifact hosting trusted by corporate and CI environments."
+    },
+    {
+      "id": "consumer-setup",
+      "title": "Configuring Downstream Projects",
+      "content": "Add `mavenCentral()` to your repositories block and declare the Kromium modules you need.",
+      "codeSnippet": {
+        "language": "kotlin",
+        "code": "// build.gradle.kts\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    implementation(\"org.daviante.kromium:kromium-api:<version>\")\n    implementation(\"org.daviante.kromium:kromium-provider-jcef:<version>\")\n    implementation(\"org.daviante.kromium:kromium-compose:<version>\")\n}"
+      }
+    }
+  ],
+  "relatedApis": [
+    { "name": "KromiumEngineDownloadConfig", "path": "/api/kromium-engine-download-config" }
+  ]
+}
