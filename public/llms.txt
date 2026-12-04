@@ -29,6 +29,8 @@
 - [DevTools, Text Search & JavaScript Bridge](/llms/guides/devtools-search.md): Open Chromium DevTools, find text on pages, execute JavaScript, extract HTML/text content, and resolve favicons.
 - [Sample Applications & Reference Code](/llms/guides/sample-applications.md): Explore the 5 official Kromium desktop sample applications covering Compose Multiplatform, Swing, JavaFX, SWT, and AWT.
 - [Troubleshooting & FAQ](/llms/guides/troubleshooting-faq.md): Solutions for JVM module access errors, GPU rasterization failures, VM/Docker environments, and platform-specific native dependencies.
+- [Privacy Policy](/llms/guides/privacy-policy.md): How the Kromium Documentation Portal (kromium.daviante.org) and the Kromium open-source library handle data, browser storage, and third-party hosting infrastructure.
+- [Terms of Use](/llms/guides/terms-of-use.md): Terms governing access to the Kromium Documentation Portal (kromium.daviante.org), Apache 2.0 open-source licensing, third-party components, trademarks, and limitation of liability.
 
 ## API Reference by Package
 

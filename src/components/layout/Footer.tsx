@@ -18,7 +18,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
         <div className="ms-footer-links">
           <a
-            href="/guides/privacy-policy"
+            href={`${import.meta.env.BASE_URL}guides/privacy-policy`}
             onClick={(e) => {
               e.preventDefault();
               handleLinkClick('/guides/privacy-policy');
@@ -28,7 +28,7 @@ export function Footer({ onNavigate }: FooterProps) {
             Privacy
           </a>
           <a
-            href="/guides/terms-of-use"
+            href={`${import.meta.env.BASE_URL}guides/terms-of-use`}
             onClick={(e) => {
               e.preventDefault();
               handleLinkClick('/guides/terms-of-use');

@@ -157,9 +157,13 @@ function formatSymbolMarkdown(sym) {
 
 console.log('Generating LLM markdown files for version:', VERSION);
 
-// 1. Process all guides
+// 1. Process all guides (including legal documents)
 const guidesGroup = toc.items.find((i) => i.id === 'guides-group');
-const guideItems = guidesGroup ? guidesGroup.children || [] : [];
+const legalGroup = toc.items.find((i) => i.id === 'legal-group');
+const guideItems = [
+  ...(guidesGroup?.children || []),
+  ...(legalGroup?.children || []),
+];
 const generatedGuides = [];
 
 for (const g of guideItems) {

@@ -333,6 +333,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "legal-group",
+      "title": "Legal",
+      "path": "/guides/privacy-policy",
+      "type": "group",
+      "children": [
+        {
+          "id": "privacy-policy",
+          "title": "Privacy Policy",
+          "path": "/guides/privacy-policy",
+          "type": "guide",
+          "description": "How the Kromium Documentation Portal and library handle privacy, browser storage, and third-party hosting."
+        },
+        {
+          "id": "terms-of-use",
+          "title": "Terms of Use",
+          "path": "/guides/terms-of-use",
+          "type": "guide",
+          "description": "Terms governing the Kromium Documentation Portal, Apache 2.0 licensing, third-party components, and liability."
+        }
+      ]
     }
   ]
 }
