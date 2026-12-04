@@ -2,7 +2,7 @@
 
 Official documentation and interactive API reference website for [**Kromium**](https://github.com/daviante-org/kromium) — the modern, high-performance Chromium browser engine for Kotlin and Java desktop applications (Compose Multiplatform, Swing, JavaFX, Eclipse SWT, and AWT).
 
-🌐 **Live Site:** [https://kromium.daviante.org](https://kromium.daviante.org)  
+🌐 **Live Site (GitHub Pages):** [https://kromium.daviante.org](https://kromium.daviante.org)  
 📦 **Maven Central:** `org.daviante.kromium:*` ([Sonatype Central Portal](https://central.sonatype.com/namespace/org.daviante))
 
 ---

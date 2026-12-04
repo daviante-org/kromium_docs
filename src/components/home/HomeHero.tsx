@@ -149,12 +149,12 @@ dependencies {
           {/* Brand Logo & Wordmark (Vertical Column Layout) */}
           <div className="flex flex-col items-center justify-center gap-3 w-full mb-7 group cursor-default">
             <img
-              src="/assets/logo.svg"
+              src={`${import.meta.env.BASE_URL}assets/logo.svg`}
               alt="Kromium Logo"
               className="w-[84px] h-[84px] object-contain shrink-0 drop-shadow-md transition-transform duration-200 group-hover:scale-105"
             />
             <img
-              src="/assets/brand.svg"
+              src={`${import.meta.env.BASE_URL}assets/brand.svg`}
               alt="Kromium"
               className="h-[62px] w-auto max-w-[340px] object-contain transition-transform duration-200 group-hover:scale-102 dark:brightness-0 dark:invert"
             />

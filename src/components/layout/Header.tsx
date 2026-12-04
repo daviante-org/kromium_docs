@@ -37,7 +37,7 @@ export function Header({
             aria-label="Kromium Home"
           >
             <img
-              src="/assets/logo.svg"
+              src={`${import.meta.env.BASE_URL}assets/logo.svg`}
               alt="Kromium Logo"
               className="ms-brand-logo"
             />

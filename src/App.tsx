@@ -18,13 +18,25 @@ import { TocHeading } from './components/layout/TocHeading';
 import { HomeView } from './components/home/HomeView';
 import { useSeo } from './hooks/useSeo';
 
+const BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function getRoutePathFromLocation(): string {
+  let p = window.location.pathname;
+  if (BASE_PATH && p.startsWith(BASE_PATH)) {
+    p = p.slice(BASE_PATH.length);
+  }
+  return p !== '' && p !== '/' ? p : '/home';
+}
+
+function toBrowserPath(routePath: string): string {
+  const normalized = routePath.startsWith('/') ? routePath : `/${routePath}`;
+  return `${BASE_PATH}${normalized}`;
+}
+
 function PortalContent() {
   const { currentVersion } = useVersion();
   const [navItems, setNavItems] = useState<NavNode[]>([]);
-  const [activePath, setActivePath] = useState<string>(() => {
-    const p = window.location.pathname;
-    return p !== '' && p !== '/' ? p : '/home';
-  });
+  const [activePath, setActivePath] = useState<string>(getRoutePathFromLocation);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentGuide, setCurrentGuide] = useState<Guide | null>(null);
@@ -280,8 +292,7 @@ function PortalContent() {
 
   useEffect(() => {
     const handlePopState = () => {
-      const p = window.location.pathname;
-      setActivePath(p !== '' && p !== '/' ? p : '/home');
+      setActivePath(getRoutePathFromLocation());
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -311,8 +322,9 @@ function PortalContent() {
 
   const handleSelectPath = (path: string) => {
     setActivePath(path);
-    if (window.location.pathname !== path) {
-      window.history.pushState(null, '', path);
+    const browserPath = toBrowserPath(path);
+    if (window.location.pathname !== browserPath) {
+      window.history.pushState(null, '', browserPath);
     }
     const targetHash = path.split('#')[1];
     if (targetHash) {

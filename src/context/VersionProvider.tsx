@@ -41,7 +41,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    fetch('/data/versions/manifest.json')
+    fetch(`${import.meta.env.BASE_URL}data/versions/manifest.json`)
       .then((res) => {
         if (!res.ok) throw new Error('Manifest not found');
         return res.json() as Promise<VersionManifest>;

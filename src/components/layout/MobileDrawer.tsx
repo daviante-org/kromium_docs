@@ -51,7 +51,7 @@ export function MobileDrawer({
       >
         <div className="ms-drawer-header">
           <div className="ms-drawer-brand">
-            <img src="/assets/logo.svg" alt="Kromium" className="ms-brand-logo" />
+            <img src={`${import.meta.env.BASE_URL}assets/logo.svg`} alt="Kromium" className="ms-brand-logo" />
             <span className="ms-brand-title">Kromium</span>
             <span className="ms-brand-badge">{currentVersion}</span>
           </div>

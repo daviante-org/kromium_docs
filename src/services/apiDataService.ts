@@ -6,6 +6,7 @@ import { Guide } from '../types/Guide';
 import { ApiSymbol } from '../types/ApiSymbol';
 
 class ApiDataService {
+  private readonly baseUrl = import.meta.env.BASE_URL;
   private tocCache = new Map<string, TocData>();
   private moduleCache = new Map<string, ApiModule>();
   private entityCache = new Map<string, ApiEntity>();
@@ -17,7 +18,7 @@ class ApiDataService {
       return this.tocCache.get(version)!;
     }
 
-    const response = await fetch(`/data/versions/${version}/toc.json`);
+    const response = await fetch(`${this.baseUrl}data/versions/${version}/toc.json`);
     if (!response.ok) {
       throw new Error(`Failed to load TOC for version ${version} (HTTP ${response.status})`);
     }
@@ -33,7 +34,7 @@ class ApiDataService {
     }
 
     try {
-      const response = await fetch(`/data/versions/${version}/api-symbols.json`);
+      const response = await fetch(`${this.baseUrl}data/versions/${version}/api-symbols.json`);
       if (response.ok) {
         const symbols: ApiSymbol[] = await response.json();
         this.symbolsCache.set(version, symbols);
@@ -80,16 +81,16 @@ class ApiDataService {
 
     const normalizedId = symbolId.toLowerCase();
     const candidatePaths = [
-      `/data/versions/${version}/symbols/${symbolId}.json`,
-      `/data/versions/${version}/symbols/${normalizedId}.json`,
-      `/data/versions/${version}/objects/${symbolId}.json`,
-      `/data/versions/${version}/objects/${normalizedId}.json`,
-      `/data/versions/${version}/api/${symbolId}.json`,
-      `/data/versions/${version}/api/${normalizedId}.json`,
-      `/data/symbols/${symbolId}.json`,
-      `/data/symbols/${normalizedId}.json`,
-      `/data/objects/${symbolId}.json`,
-      `/data/objects/${normalizedId}.json`,
+      `${this.baseUrl}data/versions/${version}/symbols/${symbolId}.json`,
+      `${this.baseUrl}data/versions/${version}/symbols/${normalizedId}.json`,
+      `${this.baseUrl}data/versions/${version}/objects/${symbolId}.json`,
+      `${this.baseUrl}data/versions/${version}/objects/${normalizedId}.json`,
+      `${this.baseUrl}data/versions/${version}/api/${symbolId}.json`,
+      `${this.baseUrl}data/versions/${version}/api/${normalizedId}.json`,
+      `${this.baseUrl}data/symbols/${symbolId}.json`,
+      `${this.baseUrl}data/symbols/${normalizedId}.json`,
+      `${this.baseUrl}data/objects/${symbolId}.json`,
+      `${this.baseUrl}data/objects/${normalizedId}.json`,
     ];
 
     for (const path of candidatePaths) {
@@ -148,7 +149,7 @@ class ApiDataService {
       return this.moduleCache.get(key)!;
     }
 
-    const response = await fetch(`/data/versions/${version}/api/${moduleId}.json`);
+    const response = await fetch(`${this.baseUrl}data/versions/${version}/api/${moduleId}.json`);
     if (!response.ok) {
       throw new Error(`Failed to load module ${moduleId} for version ${version}`);
     }
@@ -185,7 +186,7 @@ class ApiDataService {
       return this.guideCache.get(key)!;
     }
 
-    const response = await fetch(`/data/versions/${version}/guides/${guideId}.json`);
+    const response = await fetch(`${this.baseUrl}data/versions/${version}/guides/${guideId}.json`);
     if (!response.ok) {
       throw new Error(`Failed to load guide ${guideId} for version ${version}`);
     }
