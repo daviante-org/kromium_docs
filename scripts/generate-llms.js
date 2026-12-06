@@ -44,7 +44,7 @@ function formatGuideMarkdown(guide) {
 
       if (section.codeTabs && section.codeTabs.length > 0) {
         for (const tab of section.codeTabs) {
-          md += `### ${tab.name || tab.language || 'Code'}\n\n`;
+          md += `### ${tab.label || tab.name || tab.language || 'Code'}\n\n`;
           md += `\`\`\`${tab.language || 'kotlin'}\n${tab.code.trim()}\n\`\`\`\n\n`;
         }
       } else if (section.codeSnippet) {

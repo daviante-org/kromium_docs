@@ -22,12 +22,14 @@
       "content": "Configure `KromiumEngineDownloadSource.manual()` along with your extracted `installDir`. This guarantees Kromium will never attempt any outbound network download during `engine.initialize()`.",
       "codeTabs": [
         {
-          "name": "Kotlin",
+          "id": "kotlin",
+          "label": "Kotlin",
           "language": "kotlin",
           "code": "import org.daviante.kromium.api.bootstrap.KromiumEngineDownloadConfig\nimport org.daviante.kromium.api.bootstrap.KromiumEngineDownloadSource\nimport org.daviante.kromium.api.config.KromiumConfig\nimport org.daviante.kromium.jcef.JcefProvider\nimport java.io.File\n\nval downloadConfig = KromiumEngineDownloadConfig.builder()\n    .installDir(File(\"/path/to/extracted/jbr_jcef\"))\n    .source(KromiumEngineDownloadSource.manual())\n    .build()\n\nval config = KromiumConfig.builder()\n    .downloadConfig(downloadConfig)\n    .build()\n\nval engine = JcefProvider.createEngine(config)\nengine.initialize() // Loads directly from disk with zero network calls"
         },
         {
-          "name": "Java",
+          "id": "java",
+          "label": "Java",
           "language": "java",
           "code": "import org.daviante.kromium.api.bootstrap.KromiumEngineDownloadConfig;\nimport org.daviante.kromium.api.bootstrap.KromiumEngineDownloadSource;\nimport org.daviante.kromium.api.config.KromiumConfig;\nimport org.daviante.kromium.api.core.KromiumEngine;\nimport org.daviante.kromium.jcef.JcefProvider;\nimport java.io.File;\n\nKromiumEngineDownloadConfig downloadConfig = KromiumEngineDownloadConfig.builder()\n    .installDir(new File(\"/path/to/extracted/jbr_jcef\"))\n    .source(KromiumEngineDownloadSource.manual())\n    .build();\n\nKromiumConfig config = KromiumConfig.builder()\n    .downloadConfig(downloadConfig)\n    .build();\n\nKromiumEngine engine = JcefProvider.INSTANCE.createEngine(config);\nengine.initializeAsync().join(); // Loads directly from disk with zero network calls"
         }

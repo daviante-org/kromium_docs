@@ -16,10 +16,12 @@ export function CodeTabs({
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
+  const safeLabel = activeTab.label || activeTab.language || 'Code';
+  const safeLang = activeTab.language || '';
   const title =
-    activeTab.label.toLowerCase() === (activeTab.language || '').toLowerCase()
-      ? activeTab.label
-      : `${activeTab.label} (${activeTab.language})`;
+    safeLabel.toLowerCase() === safeLang.toLowerCase()
+      ? safeLabel
+      : `${safeLabel} (${safeLang})`;
 
   return (
     <div className={cn('my-4', className)}>
