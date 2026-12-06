@@ -544,7 +544,13 @@ export function ApiClassView({
           'ssl-error-policy': [{ title: 'Downloads & Security API', path: '/guides/security-sandboxing', description: 'SSL certificate policies' }],
           'kromium-permission-listener': [{ title: 'Downloads & Security API', path: '/guides/security-sandboxing', description: 'Camera, microphone permissions' }],
           'kromium-downloads': [{ title: 'Downloads & Security API', path: '/guides/security-sandboxing', description: 'File download management' }],
-          'kromium-engine-download-config': [{ title: 'Maven Central Repository', path: '/guides/maven-central', description: 'Maven Central setup' }],
+          'kromium-engine-download-config': [
+            { title: 'Offline & Custom Engine Installation', path: '/guides/offline-installation', description: 'Load pre-extracted JCEF binaries offline or from a mirror' },
+            { title: 'Maven Central Repository', path: '/guides/maven-central', description: 'Maven Central setup' }
+          ],
+          'kromium-engine-download-source': [
+            { title: 'Offline & Custom Engine Installation', path: '/guides/offline-installation', description: 'Configure Manual, DirectUrl, or Default sources' }
+          ],
           'kromium-cookie-manager': [{ title: 'Cookie & Storage Management', path: '/guides/cookie-storage', description: 'Cookie CRUD operations' }],
           'kromium-cookie': [{ title: 'Cookie & Storage Management', path: '/guides/cookie-storage', description: 'Cookie data structure' }],
           'kromium-storage': [{ title: 'Cookie & Storage Management', path: '/guides/cookie-storage', description: 'Browser storage facade' }],

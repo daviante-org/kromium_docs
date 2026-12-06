@@ -18,6 +18,7 @@
 - [5-Minute Quickstart Guide](/llms/guides/quickstart.md): Add Kromium to your Gradle project, bootstrap the Chromium engine, and create your first browser instance.
 - [Multi-Framework UI Integration Guide](/llms/guides/ui-frameworks.md): Learn how to embed Kromium's off-screen rendering (OSR) surface in Jetpack Compose, Swing, JavaFX, SWT, and AWT.
 - [Maven Central Repository Guide](/llms/guides/maven-central.md): How Kromium packages are published to Maven Central via Sonatype Central Portal and how downstream projects configure their Maven / Gradle builds.
+- [Offline & Custom Engine Installation](/llms/guides/offline-installation.md): Load pre-extracted JCEF native binaries completely offline, configure a custom install directory, or download from an internal corporate mirror.
 - [Web Automation & DOM Interaction API](/llms/guides/automation.md): Playwright-inspired automation engine for SPAs, MutationObserver-backed waiting, form filling, and keystroke dispatch.
 - [Enterprise Networking & Proxies API](/llms/guides/proxy-configuration.md): Configure HTTP, HTTPS, SOCKS5, and PAC proxies, remote DNS leak protection, and dynamic proxy switching.
 - [Downloads, Permissions & SSL Security API](/llms/guides/security-sandboxing.md): Intercept downloads, handle camera/microphone permissions, and enforce SSL certificate policies and domain whitelists.
