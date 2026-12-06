@@ -1,10 +1,17 @@
 {
-  "latestVersion": "v1.0.0.150-b21",
+  "latestVersion": "v1.0.1.150-b21",
   "versions": [
+    {
+      "version": "v1.0.1.150-b21",
+      "name": "v1.0.1.150-b21",
+      "isLatest": true,
+      "releaseDate": "2026-12-06",
+      "notes": "Fixes GitHub API 403 rate-limit engine download failures (#6) by resolving the default JCEF runtime directly from the version-pinned JetBrains CDN."
+    },
     {
       "version": "v1.0.0.150-b21",
       "name": "v1.0.0.150-b21",
-      "isLatest": true,
+      "isLatest": false,
       "releaseDate": "2026-12-05",
       "notes": "Updated upstream JetBrains JCEF binaries to api-1.21-263-b21. Published to Maven Central under org.daviante.kromium."
     },

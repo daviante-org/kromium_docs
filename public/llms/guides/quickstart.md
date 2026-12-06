@@ -4,7 +4,7 @@
 
 - **Category:** Getting Started
 - **Read Time:** 5 min
-- **Last Updated:** 2026-12-05
+- **Last Updated:** 2026-12-06
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    val kromiumVersion = "1.0.0.150-b21"
+    val kromiumVersion = "1.0.1.150-b21"
     
     implementation("org.daviante.kromium:kromium-api:$kromiumVersion")
     implementation("org.daviante.kromium:kromium-provider-jcef:$kromiumVersion")
