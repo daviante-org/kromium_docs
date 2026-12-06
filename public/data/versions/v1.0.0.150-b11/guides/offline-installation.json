@@ -1,0 +1,67 @@
+{
+  "id": "offline-installation",
+  "title": "Offline & Custom Engine Installation",
+  "summary": "Load pre-extracted JCEF native binaries completely offline, configure a custom install directory, or download from an internal corporate mirror.",
+  "category": "Getting Started",
+  "readTime": "5 min",
+  "lastUpdated": "2026-12-06",
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "content": "By default, Kromium downloads and extracts the matching JetBrains JCEF native runtime automatically on first startup. For **air-gapped environments**, **slow/unreliable networks**, or **bundled desktop installers**, Kromium supports loading JCEF completely offline with zero network requests.\n\nWhen valid native binaries are present in your configured `installDir`, Kromium detects them automatically (and self-heals `install.lock`), skipping the download step entirely."
+    },
+    {
+      "id": "step-1-download-extract",
+      "title": "1. Download & Extract the JCEF Runtime",
+      "content": "Download the matching JBR-with-JCEF archive for `v1.0.1.150-b21` from JetBrains' official CDN and extract it to a local folder:\n\n- **Windows (x64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-x64-b635.117.tar.gz`\n- **Windows (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-aarch64-b635.117.tar.gz`\n- **macOS (Apple Silicon / ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-osx-aarch64-b635.117.tar.gz`\n- **macOS (Intel / x64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz`\n- **Linux (x64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-linux-x64-b635.117.tar.gz`\n- **Linux (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-linux-aarch64-b635.117.tar.gz`\n\n### Expected Extracted Layout\nPoint `installDir` to the root folder containing the native binaries:\n- **Windows:** `bin/jcef.dll` and `bin/libcef.dll` (or directly in the folder root)\n- **macOS:** `Contents/` (with `Contents/Frameworks/Chromium Embedded Framework.framework` and `Contents/Home/lib` — or `Frameworks/Chromium Embedded Framework.framework` directly)\n- **Linux:** `lib/libcef.so` and `lib/libjcef.so` (or directly in the folder root)"
+    },
+    {
+      "id": "step-2-manual-source",
+      "title": "2. Configure Offline Mode (Manual Source)",
+      "content": "Configure `KromiumEngineDownloadSource.manual()` along with your extracted `installDir`. This guarantees Kromium will never attempt any outbound network download during `engine.initialize()`.",
+      "codeTabs": [
+        {
+          "id": "kotlin",
+          "label": "Kotlin",
+          "language": "kotlin",
+          "code": "import org.daviante.kromium.api.bootstrap.KromiumEngineDownloadConfig\nimport org.daviante.kromium.api.bootstrap.KromiumEngineDownloadSource\nimport org.daviante.kromium.api.config.KromiumConfig\nimport org.daviante.kromium.jcef.JcefProvider\nimport java.io.File\n\nval downloadConfig = KromiumEngineDownloadConfig.builder()\n    .installDir(File(\"/path/to/extracted/jbr_jcef\"))\n    .source(KromiumEngineDownloadSource.manual())\n    .build()\n\nval config = KromiumConfig.builder()\n    .downloadConfig(downloadConfig)\n    .build()\n\nval engine = JcefProvider.createEngine(config)\nengine.initialize() // Loads directly from disk with zero network calls"
+        },
+        {
+          "id": "java",
+          "label": "Java",
+          "language": "java",
+          "code": "import org.daviante.kromium.api.bootstrap.KromiumEngineDownloadConfig;\nimport org.daviante.kromium.api.bootstrap.KromiumEngineDownloadSource;\nimport org.daviante.kromium.api.config.KromiumConfig;\nimport org.daviante.kromium.api.core.KromiumEngine;\nimport org.daviante.kromium.jcef.JcefProvider;\nimport java.io.File;\n\nKromiumEngineDownloadConfig downloadConfig = KromiumEngineDownloadConfig.builder()\n    .installDir(new File(\"/path/to/extracted/jbr_jcef\"))\n    .source(KromiumEngineDownloadSource.manual())\n    .build();\n\nKromiumConfig config = KromiumConfig.builder()\n    .downloadConfig(downloadConfig)\n    .build();\n\nKromiumEngine engine = JcefProvider.INSTANCE.createEngine(config);\nengine.initializeAsync().join(); // Loads directly from disk with zero network calls"
+        }
+      ]
+    },
+    {
+      "id": "system-property-override",
+      "title": "Alternative: JVM System Property Override",
+      "content": "If you want to point Kromium to a pre-extracted JCEF directory without changing application code, pass the `kromium.install.dir` JVM property at launch. When valid binaries are already present in that directory, Kromium skips downloading automatically.",
+      "codeSnippet": {
+        "language": "bash",
+        "code": "java -Dkromium.install.dir=/path/to/extracted/jbr_jcef -jar your-app.jar"
+      }
+    },
+    {
+      "id": "internal-mirror",
+      "title": "Alternative: Internal Mirror / Custom Direct URL",
+      "content": "For corporate networks or regional mirrors where direct downloads from JetBrains CDN are slow or blocked, configure `KromiumEngineDownloadSource.directUrl(...)` with your own HTTP/HTTPS mirror.",
+      "codeSnippet": {
+        "language": "kotlin",
+        "code": "val downloadConfig = KromiumEngineDownloadConfig.builder()\n    .source(\n        KromiumEngineDownloadSource.directUrl(\n            bundleUrl = \"https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz\",\n            checksumUrl = \"https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz.checksum\"\n        )\n    )\n    .build()"
+      }
+    },
+    {
+      "id": "macos-quarantine-tip",
+      "title": "macOS Note: Gatekeeper Quarantine",
+      "content": "If you manually download the archive via a web browser on macOS, macOS may attach a `com.apple.quarantine` attribute to the extracted files. Kromium automatically attempts to clear quarantine attributes during installation, or you can clear them manually after extracting:\n\n```bash\nxattr -dr com.apple.quarantine /path/to/extracted/jbr_jcef\n```"
+    }
+  ],
+  "relatedApis": [
+    { "name": "KromiumEngineDownloadConfig", "path": "/api/kromium-engine-download-config" },
+    { "name": "KromiumEngineDownloadSource", "path": "/api/kromium-engine-download-source" },
+    { "name": "KromiumPlatformUrlResolver", "path": "/api/kromium-platform-url-resolver" }
+  ]
+}

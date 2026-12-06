@@ -29,6 +29,13 @@
           "description": "How Kromium packages are published to and consumed from Maven Central."
         },
         {
+          "id": "offline-installation",
+          "title": "Offline & Custom Engine Installation",
+          "path": "/guides/offline-installation",
+          "type": "guide",
+          "description": "Load pre-extracted JCEF binaries offline with Manual mode, system properties, or an internal mirror."
+        },
+        {
           "id": "automation",
           "title": "Web Automation & DOM API",
           "path": "/guides/automation",
@@ -126,14 +133,62 @@
           "path": "/api/kromium",
           "type": "package",
           "children": [
-            { "id": "kromium", "title": "Kromium", "path": "/api/kromium", "type": "entity", "entityKind": "object" },
-            { "id": "kromium-engine", "title": "KromiumEngine", "path": "/api/kromium-engine", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-browser", "title": "KromiumBrowser", "path": "/api/kromium-browser", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-client", "title": "KromiumClient", "path": "/api/kromium-client", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-state", "title": "KromiumState", "path": "/api/kromium-state", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-engine-info", "title": "KromiumEngineInfo", "path": "/api/kromium-engine-info", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-engine-provider", "title": "KromiumEngineProvider", "path": "/api/kromium-engine-provider", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-extensions", "title": "KromiumExtensions", "path": "/api/kromium-extensions", "type": "entity", "entityKind": "class" }
+            {
+              "id": "kromium",
+              "title": "Kromium",
+              "path": "/api/kromium",
+              "type": "entity",
+              "entityKind": "object"
+            },
+            {
+              "id": "kromium-engine",
+              "title": "KromiumEngine",
+              "path": "/api/kromium-engine",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-browser",
+              "title": "KromiumBrowser",
+              "path": "/api/kromium-browser",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-client",
+              "title": "KromiumClient",
+              "path": "/api/kromium-client",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-state",
+              "title": "KromiumState",
+              "path": "/api/kromium-state",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-engine-info",
+              "title": "KromiumEngineInfo",
+              "path": "/api/kromium-engine-info",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-engine-provider",
+              "title": "KromiumEngineProvider",
+              "path": "/api/kromium-engine-provider",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-extensions",
+              "title": "KromiumExtensions",
+              "path": "/api/kromium-extensions",
+              "type": "entity",
+              "entityKind": "class"
+            }
           ]
         },
         {
@@ -142,15 +197,69 @@
           "path": "/api/kromium-config",
           "type": "package",
           "children": [
-            { "id": "kromium-config", "title": "KromiumConfig", "path": "/api/kromium-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-browser-config", "title": "KromiumBrowserConfig", "path": "/api/kromium-browser-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-client-config", "title": "KromiumClientConfig", "path": "/api/kromium-client-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-hardware-config", "title": "KromiumHardwareConfig", "path": "/api/kromium-hardware-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-logging-config", "title": "KromiumLoggingConfig", "path": "/api/kromium-logging-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-security-config", "title": "KromiumSecurityConfig", "path": "/api/kromium-security-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-gpu-mode", "title": "KromiumGpuMode", "path": "/api/kromium-gpu-mode", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-process-model", "title": "KromiumProcessModel", "path": "/api/kromium-process-model", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-log-severity", "title": "KromiumLogSeverity", "path": "/api/kromium-log-severity", "type": "entity", "entityKind": "enum" }
+            {
+              "id": "kromium-config",
+              "title": "KromiumConfig",
+              "path": "/api/kromium-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-browser-config",
+              "title": "KromiumBrowserConfig",
+              "path": "/api/kromium-browser-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-client-config",
+              "title": "KromiumClientConfig",
+              "path": "/api/kromium-client-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-hardware-config",
+              "title": "KromiumHardwareConfig",
+              "path": "/api/kromium-hardware-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-logging-config",
+              "title": "KromiumLoggingConfig",
+              "path": "/api/kromium-logging-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-security-config",
+              "title": "KromiumSecurityConfig",
+              "path": "/api/kromium-security-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-gpu-mode",
+              "title": "KromiumGpuMode",
+              "path": "/api/kromium-gpu-mode",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-process-model",
+              "title": "KromiumProcessModel",
+              "path": "/api/kromium-process-model",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-log-severity",
+              "title": "KromiumLogSeverity",
+              "path": "/api/kromium-log-severity",
+              "type": "entity",
+              "entityKind": "enum"
+            }
           ]
         },
         {
@@ -159,11 +268,41 @@
           "path": "/api/kromium-navigation",
           "type": "package",
           "children": [
-            { "id": "kromium-navigation", "title": "KromiumNavigation", "path": "/api/kromium-navigation", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-navigation-state", "title": "KromiumNavigationState", "path": "/api/kromium-navigation-state", "type": "entity", "entityKind": "class" },
-            { "id": "navigation-stage", "title": "NavigationStage", "path": "/api/navigation-stage", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-load-error", "title": "KromiumLoadError", "path": "/api/kromium-load-error", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-load-error-listener", "title": "KromiumLoadErrorListener", "path": "/api/kromium-load-error-listener", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-navigation",
+              "title": "KromiumNavigation",
+              "path": "/api/kromium-navigation",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-navigation-state",
+              "title": "KromiumNavigationState",
+              "path": "/api/kromium-navigation-state",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "navigation-stage",
+              "title": "NavigationStage",
+              "path": "/api/navigation-stage",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-load-error",
+              "title": "KromiumLoadError",
+              "path": "/api/kromium-load-error",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-load-error-listener",
+              "title": "KromiumLoadErrorListener",
+              "path": "/api/kromium-load-error-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -172,20 +311,104 @@
           "path": "/api/kromium-view",
           "type": "package",
           "children": [
-            { "id": "kromium-view", "title": "KromiumView", "path": "/api/kromium-view", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-ui-framework", "title": "KromiumUiFramework", "path": "/api/kromium-ui-framework", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-render-surface", "title": "KromiumRenderSurface", "path": "/api/kromium-render-surface", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-menu-builder", "title": "KromiumMenuBuilder", "path": "/api/kromium-menu-builder", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-context-menu-listener", "title": "KromiumContextMenuListener", "path": "/api/kromium-context-menu-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-context-menu-context", "title": "KromiumContextMenuContext", "path": "/api/kromium-context-menu-context", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-context-menu-params", "title": "KromiumContextMenuParams", "path": "/api/kromium-context-menu-params", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-js-dialog", "title": "KromiumJsDialog", "path": "/api/kromium-js-dialog", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-js-dialog-type", "title": "KromiumJsDialogType", "path": "/api/kromium-js-dialog-type", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-js-dialog-listener", "title": "KromiumJsDialogListener", "path": "/api/kromium-js-dialog-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-popup-listener", "title": "KromiumPopupListener", "path": "/api/kromium-popup-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-key-event", "title": "KromiumKeyEvent", "path": "/api/kromium-key-event", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-key-event-type", "title": "KromiumKeyEventType", "path": "/api/kromium-key-event-type", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-key-codes", "title": "KromiumKeyCodes", "path": "/api/kromium-key-codes", "type": "entity", "entityKind": "object" }
+            {
+              "id": "kromium-view",
+              "title": "KromiumView",
+              "path": "/api/kromium-view",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-ui-framework",
+              "title": "KromiumUiFramework",
+              "path": "/api/kromium-ui-framework",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-render-surface",
+              "title": "KromiumRenderSurface",
+              "path": "/api/kromium-render-surface",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-menu-builder",
+              "title": "KromiumMenuBuilder",
+              "path": "/api/kromium-menu-builder",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-context-menu-listener",
+              "title": "KromiumContextMenuListener",
+              "path": "/api/kromium-context-menu-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-context-menu-context",
+              "title": "KromiumContextMenuContext",
+              "path": "/api/kromium-context-menu-context",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-context-menu-params",
+              "title": "KromiumContextMenuParams",
+              "path": "/api/kromium-context-menu-params",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-js-dialog",
+              "title": "KromiumJsDialog",
+              "path": "/api/kromium-js-dialog",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-js-dialog-type",
+              "title": "KromiumJsDialogType",
+              "path": "/api/kromium-js-dialog-type",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-js-dialog-listener",
+              "title": "KromiumJsDialogListener",
+              "path": "/api/kromium-js-dialog-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-popup-listener",
+              "title": "KromiumPopupListener",
+              "path": "/api/kromium-popup-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-key-event",
+              "title": "KromiumKeyEvent",
+              "path": "/api/kromium-key-event",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-key-event-type",
+              "title": "KromiumKeyEventType",
+              "path": "/api/kromium-key-event-type",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-key-codes",
+              "title": "KromiumKeyCodes",
+              "path": "/api/kromium-key-codes",
+              "type": "entity",
+              "entityKind": "object"
+            }
           ]
         },
         {
@@ -194,9 +417,27 @@
           "path": "/api/kromium-automation",
           "type": "package",
           "children": [
-            { "id": "kromium-automation", "title": "KromiumAutomation", "path": "/api/kromium-automation", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-js-bridge", "title": "KromiumJsBridge", "path": "/api/kromium-js-bridge", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-clipboard", "title": "KromiumClipboard", "path": "/api/kromium-clipboard", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-automation",
+              "title": "KromiumAutomation",
+              "path": "/api/kromium-automation",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-js-bridge",
+              "title": "KromiumJsBridge",
+              "path": "/api/kromium-js-bridge",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-clipboard",
+              "title": "KromiumClipboard",
+              "path": "/api/kromium-clipboard",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -205,18 +446,90 @@
           "path": "/api/kromium-security",
           "type": "package",
           "children": [
-            { "id": "kromium-security", "title": "KromiumSecurity", "path": "/api/kromium-security", "type": "entity", "entityKind": "interface" },
-            { "id": "ssl-error-policy", "title": "SslErrorPolicy", "path": "/api/ssl-error-policy", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-assets", "title": "KromiumAssets", "path": "/api/kromium-assets", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-asset-filter", "title": "KromiumAssetFilter", "path": "/api/kromium-asset-filter", "type": "entity", "entityKind": "class" },
-            { "id": "asset-filter-mode", "title": "AssetFilterMode", "path": "/api/asset-filter-mode", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-resource-type", "title": "KromiumResourceType", "path": "/api/kromium-resource-type", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-web-resource-request", "title": "KromiumWebResourceRequest", "path": "/api/kromium-web-resource-request", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-request-interceptor", "title": "KromiumRequestInterceptor", "path": "/api/kromium-request-interceptor", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-navigation-interceptor", "title": "KromiumNavigationInterceptor", "path": "/api/kromium-navigation-interceptor", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-auth-listener", "title": "KromiumAuthListener", "path": "/api/kromium-auth-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-auth-request", "title": "KromiumAuthRequest", "path": "/api/kromium-auth-request", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-auth-response", "title": "KromiumAuthResponse", "path": "/api/kromium-auth-response", "type": "entity", "entityKind": "class" }
+            {
+              "id": "kromium-security",
+              "title": "KromiumSecurity",
+              "path": "/api/kromium-security",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "ssl-error-policy",
+              "title": "SslErrorPolicy",
+              "path": "/api/ssl-error-policy",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-assets",
+              "title": "KromiumAssets",
+              "path": "/api/kromium-assets",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-asset-filter",
+              "title": "KromiumAssetFilter",
+              "path": "/api/kromium-asset-filter",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "asset-filter-mode",
+              "title": "AssetFilterMode",
+              "path": "/api/asset-filter-mode",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-resource-type",
+              "title": "KromiumResourceType",
+              "path": "/api/kromium-resource-type",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-web-resource-request",
+              "title": "KromiumWebResourceRequest",
+              "path": "/api/kromium-web-resource-request",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-request-interceptor",
+              "title": "KromiumRequestInterceptor",
+              "path": "/api/kromium-request-interceptor",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-navigation-interceptor",
+              "title": "KromiumNavigationInterceptor",
+              "path": "/api/kromium-navigation-interceptor",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-auth-listener",
+              "title": "KromiumAuthListener",
+              "path": "/api/kromium-auth-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-auth-request",
+              "title": "KromiumAuthRequest",
+              "path": "/api/kromium-auth-request",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-auth-response",
+              "title": "KromiumAuthResponse",
+              "path": "/api/kromium-auth-response",
+              "type": "entity",
+              "entityKind": "class"
+            }
           ]
         },
         {
@@ -225,8 +538,20 @@
           "path": "/api/kromium-proxy",
           "type": "package",
           "children": [
-            { "id": "kromium-proxy", "title": "KromiumProxy", "path": "/api/kromium-proxy", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-proxy-manager", "title": "KromiumProxyManager", "path": "/api/kromium-proxy-manager", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-proxy",
+              "title": "KromiumProxy",
+              "path": "/api/kromium-proxy",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-proxy-manager",
+              "title": "KromiumProxyManager",
+              "path": "/api/kromium-proxy-manager",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -235,9 +560,27 @@
           "path": "/api/kromium-cookie",
           "type": "package",
           "children": [
-            { "id": "kromium-cookie", "title": "KromiumCookie", "path": "/api/kromium-cookie", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-cookie-manager", "title": "KromiumCookieManager", "path": "/api/kromium-cookie-manager", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-storage", "title": "KromiumStorage", "path": "/api/kromium-storage", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-cookie",
+              "title": "KromiumCookie",
+              "path": "/api/kromium-cookie",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-cookie-manager",
+              "title": "KromiumCookieManager",
+              "path": "/api/kromium-cookie-manager",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-storage",
+              "title": "KromiumStorage",
+              "path": "/api/kromium-storage",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -246,11 +589,41 @@
           "path": "/api/kromium-downloads",
           "type": "package",
           "children": [
-            { "id": "kromium-downloads", "title": "KromiumDownloads", "path": "/api/kromium-downloads", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-download-item", "title": "KromiumDownloadItem", "path": "/api/kromium-download-item", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-before-download-listener", "title": "KromiumBeforeDownloadListener", "path": "/api/kromium-before-download-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-download-listener", "title": "KromiumDownloadListener", "path": "/api/kromium-download-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-download-progress", "title": "KromiumDownloadProgress", "path": "/api/kromium-download-progress", "type": "entity", "entityKind": "class" }
+            {
+              "id": "kromium-downloads",
+              "title": "KromiumDownloads",
+              "path": "/api/kromium-downloads",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-download-item",
+              "title": "KromiumDownloadItem",
+              "path": "/api/kromium-download-item",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-before-download-listener",
+              "title": "KromiumBeforeDownloadListener",
+              "path": "/api/kromium-before-download-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-download-listener",
+              "title": "KromiumDownloadListener",
+              "path": "/api/kromium-download-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-download-progress",
+              "title": "KromiumDownloadProgress",
+              "path": "/api/kromium-download-progress",
+              "type": "entity",
+              "entityKind": "class"
+            }
           ]
         },
         {
@@ -259,10 +632,34 @@
           "path": "/api/kromium-permission-request",
           "type": "package",
           "children": [
-            { "id": "kromium-permission-request", "title": "KromiumPermissionRequest", "path": "/api/kromium-permission-request", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-permission-decision", "title": "KromiumPermissionDecision", "path": "/api/kromium-permission-decision", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-permission-listener", "title": "KromiumPermissionListener", "path": "/api/kromium-permission-listener", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-permission-type", "title": "KromiumPermissionType", "path": "/api/kromium-permission-type", "type": "entity", "entityKind": "enum" }
+            {
+              "id": "kromium-permission-request",
+              "title": "KromiumPermissionRequest",
+              "path": "/api/kromium-permission-request",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-permission-decision",
+              "title": "KromiumPermissionDecision",
+              "path": "/api/kromium-permission-decision",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-permission-listener",
+              "title": "KromiumPermissionListener",
+              "path": "/api/kromium-permission-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-permission-type",
+              "title": "KromiumPermissionType",
+              "path": "/api/kromium-permission-type",
+              "type": "entity",
+              "entityKind": "enum"
+            }
           ]
         },
         {
@@ -271,9 +668,27 @@
           "path": "/api/kromium-pdf-settings",
           "type": "package",
           "children": [
-            { "id": "kromium-pdf-settings", "title": "KromiumPdfSettings", "path": "/api/kromium-pdf-settings", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-paper-size", "title": "KromiumPaperSize", "path": "/api/kromium-paper-size", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-pdf-margins", "title": "KromiumPdfMargins", "path": "/api/kromium-pdf-margins", "type": "entity", "entityKind": "class" }
+            {
+              "id": "kromium-pdf-settings",
+              "title": "KromiumPdfSettings",
+              "path": "/api/kromium-pdf-settings",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-paper-size",
+              "title": "KromiumPaperSize",
+              "path": "/api/kromium-paper-size",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-pdf-margins",
+              "title": "KromiumPdfMargins",
+              "path": "/api/kromium-pdf-margins",
+              "type": "entity",
+              "entityKind": "class"
+            }
           ]
         },
         {
@@ -282,12 +697,48 @@
           "path": "/api/kromium-custom-scheme",
           "type": "package",
           "children": [
-            { "id": "kromium-custom-scheme", "title": "KromiumCustomScheme", "path": "/api/kromium-custom-scheme", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-scheme-registration", "title": "KromiumSchemeRegistration", "path": "/api/kromium-scheme-registration", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-asset-handler", "title": "KromiumAssetHandler", "path": "/api/kromium-asset-handler", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-asset-request", "title": "KromiumAssetRequest", "path": "/api/kromium-asset-request", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-asset-response", "title": "KromiumAssetResponse", "path": "/api/kromium-asset-response", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-scheme-handler", "title": "KromiumSchemeHandler", "path": "/api/kromium-scheme-handler", "type": "entity", "entityKind": "object" }
+            {
+              "id": "kromium-custom-scheme",
+              "title": "KromiumCustomScheme",
+              "path": "/api/kromium-custom-scheme",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-scheme-registration",
+              "title": "KromiumSchemeRegistration",
+              "path": "/api/kromium-scheme-registration",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-asset-handler",
+              "title": "KromiumAssetHandler",
+              "path": "/api/kromium-asset-handler",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-asset-request",
+              "title": "KromiumAssetRequest",
+              "path": "/api/kromium-asset-request",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-asset-response",
+              "title": "KromiumAssetResponse",
+              "path": "/api/kromium-asset-response",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-scheme-handler",
+              "title": "KromiumSchemeHandler",
+              "path": "/api/kromium-scheme-handler",
+              "type": "entity",
+              "entityKind": "object"
+            }
           ]
         },
         {
@@ -296,10 +747,34 @@
           "path": "/api/kromium-dev-tools",
           "type": "package",
           "children": [
-            { "id": "kromium-dev-tools", "title": "KromiumDevTools", "path": "/api/kromium-dev-tools", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-console-message", "title": "KromiumConsoleMessage", "path": "/api/kromium-console-message", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-console-message-level", "title": "KromiumConsoleMessageLevel", "path": "/api/kromium-console-message-level", "type": "entity", "entityKind": "enum" },
-            { "id": "kromium-console-message-listener", "title": "KromiumConsoleMessageListener", "path": "/api/kromium-console-message-listener", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-dev-tools",
+              "title": "KromiumDevTools",
+              "path": "/api/kromium-dev-tools",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-console-message",
+              "title": "KromiumConsoleMessage",
+              "path": "/api/kromium-console-message",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-console-message-level",
+              "title": "KromiumConsoleMessageLevel",
+              "path": "/api/kromium-console-message-level",
+              "type": "entity",
+              "entityKind": "enum"
+            },
+            {
+              "id": "kromium-console-message-listener",
+              "title": "KromiumConsoleMessageListener",
+              "path": "/api/kromium-console-message-listener",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -308,7 +783,13 @@
           "path": "/api/kromium-search",
           "type": "package",
           "children": [
-            { "id": "kromium-search", "title": "KromiumSearch", "path": "/api/kromium-search", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-search",
+              "title": "KromiumSearch",
+              "path": "/api/kromium-search",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -317,9 +798,27 @@
           "path": "/api/kromium-engine-download-config",
           "type": "package",
           "children": [
-            { "id": "kromium-engine-download-config", "title": "KromiumEngineDownloadConfig", "path": "/api/kromium-engine-download-config", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-engine-download-source", "title": "KromiumEngineDownloadSource", "path": "/api/kromium-engine-download-source", "type": "entity", "entityKind": "interface" },
-            { "id": "kromium-platform-url-resolver", "title": "KromiumPlatformUrlResolver", "path": "/api/kromium-platform-url-resolver", "type": "entity", "entityKind": "interface" }
+            {
+              "id": "kromium-engine-download-config",
+              "title": "KromiumEngineDownloadConfig",
+              "path": "/api/kromium-engine-download-config",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-engine-download-source",
+              "title": "KromiumEngineDownloadSource",
+              "path": "/api/kromium-engine-download-source",
+              "type": "entity",
+              "entityKind": "interface"
+            },
+            {
+              "id": "kromium-platform-url-resolver",
+              "title": "KromiumPlatformUrlResolver",
+              "path": "/api/kromium-platform-url-resolver",
+              "type": "entity",
+              "entityKind": "interface"
+            }
           ]
         },
         {
@@ -328,8 +827,20 @@
           "path": "/api/kromium-exception",
           "type": "package",
           "children": [
-            { "id": "kromium-exception", "title": "KromiumException", "path": "/api/kromium-exception", "type": "entity", "entityKind": "class" },
-            { "id": "kromium-error-code", "title": "KromiumErrorCode", "path": "/api/kromium-error-code", "type": "entity", "entityKind": "enum" }
+            {
+              "id": "kromium-exception",
+              "title": "KromiumException",
+              "path": "/api/kromium-exception",
+              "type": "entity",
+              "entityKind": "class"
+            },
+            {
+              "id": "kromium-error-code",
+              "title": "KromiumErrorCode",
+              "path": "/api/kromium-error-code",
+              "type": "entity",
+              "entityKind": "enum"
+            }
           ]
         }
       ]

@@ -10,8 +10,8 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       links: [
         { label: '5-Minute Quickstart', path: '/guides/quickstart' },
         { label: 'Maven Central Repository', path: '/guides/maven-central' },
+        { label: 'Offline & Custom Engine Setup', path: '/guides/offline-installation' },
         { label: 'Desktop UI Integrations', path: '/guides/ui-frameworks' },
-        { label: 'Architecture & Rendering Pipeline', path: '/guides/architecture' },
       ],
     },
     {
