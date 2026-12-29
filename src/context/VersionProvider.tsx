@@ -3,6 +3,9 @@ import { VersionItem } from '../types/VersionItem';
 import { VersionManifest } from '../types/VersionManifest';
 import { VersionContext } from './VersionContext';
 
+const SELECTED_VERSION_KEY = 'kromium-selected-version';
+const LAST_SEEN_LATEST_KEY = 'kromium-last-seen-latest';
+
 export function VersionProvider({ children }: { children: ReactNode }) {
   const [currentVersion, setCurrentVersion] = useState<string>('v2.0.0.150-b26');
   const [versions, setVersions] = useState<VersionItem[]>([
@@ -53,7 +56,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/versions/manifest.json`)
+    fetch(`${import.meta.env.BASE_URL}data/versions/manifest.json`, { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error('Manifest not found');
         return res.json() as Promise<VersionManifest>;
@@ -62,10 +65,23 @@ export function VersionProvider({ children }: { children: ReactNode }) {
         if (data && data.versions && data.versions.length > 0) {
           setVersions(data.versions);
           setLatestVersion(data.latestVersion);
-          const savedVersion = localStorage.getItem('kromium-selected-version');
-          if (savedVersion && data.versions.some((v) => v.version === savedVersion)) {
-            setCurrentVersion(savedVersion);
-          } else {
+
+          try {
+            const lastSeenLatest = localStorage.getItem(LAST_SEEN_LATEST_KEY);
+            if (lastSeenLatest !== data.latestVersion) {
+              localStorage.setItem(LAST_SEEN_LATEST_KEY, data.latestVersion);
+              localStorage.removeItem(SELECTED_VERSION_KEY);
+              setCurrentVersion(data.latestVersion);
+              return;
+            }
+
+            const savedVersion = localStorage.getItem(SELECTED_VERSION_KEY);
+            if (savedVersion && data.versions.some((v) => v.version === savedVersion)) {
+              setCurrentVersion(savedVersion);
+            } else {
+              setCurrentVersion(data.latestVersion);
+            }
+          } catch {
             setCurrentVersion(data.latestVersion);
           }
         }
@@ -80,7 +96,16 @@ export function VersionProvider({ children }: { children: ReactNode }) {
 
   const handleSetVersion = (ver: string) => {
     setCurrentVersion(ver);
-    localStorage.setItem('kromium-selected-version', ver);
+    try {
+      if (ver === latestVersion) {
+        localStorage.removeItem(SELECTED_VERSION_KEY);
+      } else {
+        localStorage.setItem(SELECTED_VERSION_KEY, ver);
+      }
+      localStorage.setItem(LAST_SEEN_LATEST_KEY, latestVersion);
+    } catch {
+      // Ignore storage access errors in restricted privacy modes
+    }
   };
 
   return (
