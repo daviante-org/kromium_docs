@@ -6,7 +6,12 @@ interface KromiumView
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for rendering, zooming, and visual operations.
 
 ## Properties
 
@@ -28,6 +33,8 @@ fun setZoom(level: Double)
 
 Sets the zoom level for this browser.
 
+- **Param** `level: Double` — Zoom level value.
+- **Returns:** `Unit`
 
 ### `getZoom()`
 
@@ -37,6 +44,7 @@ fun getZoom(): Double
 
 Gets the current zoom level.
 
+- **Returns:** `Double`
 
 ### `takeScreenshot()`
 
@@ -46,6 +54,7 @@ fun takeScreenshot(): BufferedImage?
 
 Captures a screenshot of the current page rendering synchronously.
 
+- **Returns:** `BufferedImage?`
 
 ### `takeScreenshotAsync()`
 
@@ -55,6 +64,7 @@ fun takeScreenshotAsync(): CompletableFuture<BufferedImage?>
 
 Asynchronously captures a screenshot of the current page using native capabilities.
 
+- **Returns:** `CompletableFuture<BufferedImage?>`
 
 ### `setAntialiasing()`
 
@@ -64,6 +74,8 @@ fun setAntialiasing(enabled: Boolean)
 
 Toggles graphics antialiasing on the underlying rendering component.
 
+- **Param** `enabled: Boolean` — Whether antialiasing is enabled.
+- **Returns:** `Unit`
 
 ### `setInterpolation()`
 
@@ -73,6 +85,8 @@ fun setInterpolation(quality: String)
 
 Sets the rendering interpolation quality.
 
+- **Param** `quality: String` — Interpolation quality ('high', 'low', 'bilinear', 'bicubic', 'nearest_neighbor').
+- **Returns:** `Unit`
 
 ### `resetScaleFactorToAuto()`
 
@@ -82,6 +96,7 @@ fun resetScaleFactorToAuto()
 
 Resets the UI scaling factor to automatically match system DPI.
 
+- **Returns:** `Unit`
 
 ### `print()`
 
@@ -91,6 +106,7 @@ fun print()
 
 Triggers the operating system's native interactive print dialog for the current page.
 
+- **Returns:** `Unit`
 
 ### `printToPdf()`
 
@@ -100,6 +116,8 @@ fun printToPdf(path: String): CompletableFuture<Boolean>
 
 Generates a PDF of the current page and saves it to the specified path using default settings.
 
+- **Param** `path: String` — File path to save the PDF.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `printToPdf()`
 
@@ -109,6 +127,9 @@ fun printToPdf(path: String, settings: KromiumPdfSettings): CompletableFuture<Bo
 
 Generates a vector PDF of the current page and saves it with custom settings.
 
+- **Param** `path: String` — File path to save the PDF.
+- **Param** `settings: KromiumPdfSettings` — Detailed PDF formatting settings.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `sendKeyEvent()`
 
@@ -118,6 +139,8 @@ fun sendKeyEvent(event: KromiumKeyEvent)
 
 Dispatches a standardized cross-platform keyboard event into the browser viewport.
 
+- **Param** `event: KromiumKeyEvent` — The unified keyboard event to dispatch.
+- **Returns:** `Unit`
 
 ### `setFocus()`
 
@@ -127,6 +150,8 @@ fun setFocus(focused: Boolean = true)
 
 Explicitly notifies the underlying browser rendering engine whether this view has active focus.
 
+- **Param** `focused: Boolean` (default: `true`) — True if browser host should receive focus.
+- **Returns:** `Unit`
 
 ### `resize()`
 
@@ -136,4 +161,7 @@ fun resize(width: Int, height: Int)
 
 Resizes the underlying browser rendering surface to the specified dimensions.
 
+- **Param** `width: Int` — Width in pixels.
+- **Param** `height: Int` — Height in pixels.
+- **Returns:** `Unit`
 

@@ -156,7 +156,7 @@ Factory method creating a MultiProtocol proxy router.
 
 | Exception | When Thrown |
 | :--- | :--- |
-| **`KromiumException.InvalidConfig`** |  |
+| **`KromiumException.InvalidConfig`** | When proxy host is blank, port is not in 1..65535, PAC script URL is blank, or multi-protocol config has no rules. |
 
 ## Code Examples
 

@@ -168,6 +168,63 @@ export function ApiClassView({
         </div>
       )}
 
+      {/* Constructors Section */}
+      {symbol.constructors && symbol.constructors.length > 0 && (
+        <>
+          <h2 id="constructors" className="ms-article-h2">
+            Constructors
+          </h2>
+          <div className="ms-table-wrapper">
+            <table className="ms-table ms-methods-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '42%' }}>Signature</th>
+                  <th>Description &amp; Parameters</th>
+                </tr>
+              </thead>
+              <tbody>
+                {symbol.constructors.map((ctor, idx) => (
+                  <tr key={`ctor-${idx}`} id={`constructor-${idx}`}>
+                    <td>
+                      <code>{ctor.signature}</code>
+                    </td>
+                    <td>
+                      {ctor.description && (
+                        <div style={{ color: 'var(--ms-text)' }}>{ctor.description}</div>
+                      )}
+                      {ctor.parameters && ctor.parameters.length > 0 && (
+                        <ul
+                          style={{
+                            margin: ctor.description ? '0.4rem 0 0 0' : 0,
+                            paddingLeft: '1.1rem',
+                            fontSize: '0.8rem',
+                            color: 'var(--ms-text-secondary)',
+                          }}
+                        >
+                          {ctor.parameters.map((param) => (
+                            <li key={param.name} style={{ marginBottom: '0.15rem' }}>
+                              <code style={{ color: 'var(--ms-text)' }}>{param.name}</code>:{' '}
+                              <code>{param.type}</code>
+                              {param.defaultValue ? (
+                                <span>
+                                  {' '}
+                                  (default: <code>{param.defaultValue}</code>)
+                                </span>
+                              ) : null}{' '}
+                              — {param.description}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
       {/* Configuration Options Section */}
       {symbol.options && symbol.options.length > 0 && (
         <>
@@ -239,6 +296,18 @@ export function ApiClassView({
                   <tr key={`${prop.name}-${idx}`} id={`prop-${prop.name}`}>
                     <td>
                       <code>{prop.name}</code>
+                      {prop.isCompanion && (
+                        <span
+                          style={{
+                            marginLeft: '0.4rem',
+                            fontSize: '0.7rem',
+                            color: 'var(--ms-text-secondary)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          companion
+                        </span>
+                      )}
                     </td>
                     <td>
                       <code>{prop.type}</code>
@@ -285,15 +354,51 @@ export function ApiClassView({
                           suspend
                         </span>
                       )}
+                      {m.isCompanion && (
+                        <span
+                          style={{
+                            marginLeft: '0.4rem',
+                            fontSize: '0.7rem',
+                            color: 'var(--ms-text-secondary)',
+                            fontWeight: 600,
+                          }}
+                        >
+                          companion
+                        </span>
+                      )}
                     </td>
                     <td>
                       <code>{m.signature}</code>
                     </td>
                     <td>
-                      <code>{m.returns || 'Unit'}</code>
+                      <code>{m.returns || m.returnType || 'Unit'}</code>
                     </td>
                     <td>
                       <div style={{ color: 'var(--ms-text)' }}>{m.description}</div>
+                      {m.parameters && m.parameters.length > 0 && (
+                        <ul
+                          style={{
+                            margin: '0.35rem 0 0 0',
+                            paddingLeft: '1.1rem',
+                            fontSize: '0.78rem',
+                            color: 'var(--ms-text-secondary)',
+                          }}
+                        >
+                          {m.parameters.map((param) => (
+                            <li key={param.name} style={{ marginBottom: '0.12rem' }}>
+                              <code style={{ color: 'var(--ms-text)' }}>{param.name}</code>:{' '}
+                              <code>{param.type}</code>
+                              {param.defaultValue ? (
+                                <span>
+                                  {' '}
+                                  (default: <code>{param.defaultValue}</code>)
+                                </span>
+                              ) : null}{' '}
+                              — {param.description}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       {m.throws && m.throws.length > 0 && (
                         <div
                           style={{

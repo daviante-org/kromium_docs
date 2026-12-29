@@ -2,11 +2,12 @@
 
 > Kromium is an ultra-performant, multiplatform Chromium Embedded Framework (CEF) desktop browser integration for Jetpack Compose, Java Swing, JavaFX, Eclipse SWT, and Pure AWT.
 
-- **Engine:** Chromium Embedded Framework (CEF) + JetBrains JCEF
+- **Engine:** Chromium Embedded Framework (CEF) + JetBrains JCEF (`api-1.21-263-b26`)
+- **Minimum Java Runtime:** JDK 21 LTS+ (projects locked to JDK 17 should pin to `v1.0.1.150-b21`)
 - **Rendering:** Decoupled Off-Screen Rendering (OSR) with direct BGRA pixel buffer streaming
 - **Desktop UI Frameworks:** Jetpack Compose Multiplatform, Java Swing, OpenJFX / JavaFX, Eclipse SWT, Pure Java AWT
 - **Supported Platforms:** Windows (x64, ARM64), macOS (Intel x64, Apple Silicon ARM64), Linux (x64, ARM64)
-- **Version:** v1.0.1.150-b21
+- **Version:** v2.0.0.150-b26
 - **Maven Group:** `org.daviante.kromium`
 - **GitHub:** https://github.com/daviante-org/kromium
 - **Documentation Portal:** https://kromium.daviante.org
@@ -29,7 +30,7 @@
 - [Error Handling & Debugging](/llms/guides/error-handling.md): Handle Kromium's sealed exception hierarchy, recover from download failures, diagnose GPU errors, and monitor console messages for debugging.
 - [DevTools, Text Search & JavaScript Bridge](/llms/guides/devtools-search.md): Open Chromium DevTools, find text on pages, execute JavaScript, extract HTML/text content, and resolve favicons.
 - [Sample Applications & Reference Code](/llms/guides/sample-applications.md): Explore the 5 official Kromium desktop sample applications covering Compose Multiplatform, Swing, JavaFX, SWT, and AWT.
-- [Troubleshooting & FAQ](/llms/guides/troubleshooting-faq.md): Solutions for JVM module access errors, GPU rasterization failures, VM/Docker environments, and platform-specific native dependencies.
+- [Troubleshooting & FAQ](/llms/guides/troubleshooting-faq.md): Solutions for JDK 21 baseline requirements, macOS bundle layouts, JVM module access errors, GPU rasterization failures, and Linux native dependencies.
 - [Privacy Policy](/llms/guides/privacy-policy.md): How the Kromium Documentation Portal (kromium.daviante.org) and the Kromium open-source library handle data, browser storage, and third-party hosting infrastructure.
 - [Terms of Use](/llms/guides/terms-of-use.md): Terms governing access to the Kromium Documentation Portal (kromium.daviante.org), Apache 2.0 open-source licensing, third-party components, trademarks, and limitation of liability.
 
@@ -143,8 +144,8 @@
 - [KromiumSearch](/llms/api/kromium-search.md): Facade for managing in-page text search operations within a browser instance.
 
 ### Bootstrap & Runtime
-- [KromiumEngineDownloadConfig](/llms/api/kromium-engine-download-config.md): Configuration for downloading and installing the JCEF engine binaries.
-- [KromiumEngineDownloadSource](/llms/api/kromium-engine-download-source.md): Defines the strategy for acquiring the JCEF engine binaries.
+- [KromiumEngineDownloadConfig](/llms/api/kromium-engine-download-config.md): Configuration for downloading and installing the JCEF native engine binaries.
+- [KromiumEngineDownloadSource](/llms/api/kromium-engine-download-source.md): Defines the strategy for acquiring the JCEF native engine binaries (pinned JetBrains CDN default, offline manual directory, custom direct URL mirror, or GitHub Releases API).
 - [KromiumPlatformUrlResolver](/llms/api/kromium-platform-url-resolver.md): Resolves the download URL for a specific platform dynamically.
 
 ### Error Handling

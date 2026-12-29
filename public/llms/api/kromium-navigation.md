@@ -33,6 +33,10 @@ suspend fun loadUrl(url: String, waitUntil: NavigationStage = NavigationStage.LO
 
 Loads a specific URL in the browser and suspends until the navigation reaches the requested stage.
 
+- **Param** `url: String` — The URL to load.
+- **Param** `waitUntil: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await (default: LOADED).
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `Boolean`
 
 ### `loadUrl()`
 
@@ -42,6 +46,8 @@ fun loadUrl(url: String)
 
 Loads a specific URL in the browser without suspending.
 
+- **Param** `url: String` — The URL to load.
+- **Returns:** `Unit`
 
 ### `loadUrlAsync()`
 
@@ -51,6 +57,10 @@ fun loadUrlAsync(url: String, waitUntil: NavigationStage = NavigationStage.LOADE
 
 Loads a specific URL and returns a CompletableFuture that completes when the requested stage is reached.
 
+- **Param** `url: String` — The URL to load.
+- **Param** `waitUntil: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await (default: LOADED).
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForNavigation()`
 
@@ -60,6 +70,9 @@ suspend fun waitForNavigation(stage: NavigationStage = NavigationStage.LOADED, t
 
 Waits for the page navigation lifecycle to reach the specified stage.
 
+- **Param** `stage: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForNavigationAsync()`
 
@@ -69,6 +82,9 @@ fun waitForNavigationAsync(stage: NavigationStage = NavigationStage.LOADED, time
 
 Waits for the page navigation lifecycle to reach the specified stage and returns a CompletableFuture.
 
+- **Param** `stage: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForNetworkIdle()`
 
@@ -78,6 +94,10 @@ suspend fun waitForNetworkIdle(idleTimeMs: Long = 500L, maxTimeoutMs: Long = 10_
 
 Waits until there are no active in-flight network requests for a specific duration.
 
+- **Param** `idleTimeMs: Long` (default: `500L`) — The continuous duration (in ms) that network requests must be at zero.
+- **Param** `maxTimeoutMs: Long` (default: `10000L`) — Maximum time to wait before giving up.
+- **Param** `pollIntervalMs: Long` (default: `50L`) — The frequency to check the network state (in ms).
+- **Returns:** `Boolean`
 
 ### `waitForNetworkIdleAsync()`
 
@@ -87,6 +107,10 @@ fun waitForNetworkIdleAsync(idleTimeMs: Long = 500L, maxTimeoutMs: Long = 10_000
 
 Waits until there are no active in-flight network requests and returns a CompletableFuture.
 
+- **Param** `idleTimeMs: Long` (default: `500L`) — The continuous duration (in ms) that network requests must be at zero.
+- **Param** `maxTimeoutMs: Long` (default: `10000L`) — Maximum time to wait before giving up.
+- **Param** `pollIntervalMs: Long` (default: `50L`) — The frequency to check the network state (in ms).
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `loadHtml()`
 
@@ -96,6 +120,9 @@ fun loadHtml(html: String, url: String = "http://kromium.local/")
 
 Loads raw HTML content directly into the browser.
 
+- **Param** `html: String` — The raw HTML string.
+- **Param** `url: String` (default: `"http://kromium.local/"`) — A dummy URL to use as the origin/base (default is "http://kromium.local/").
+- **Returns:** `Unit`
 
 ### `goBack()`
 
@@ -105,6 +132,7 @@ fun goBack()
 
 Navigates backwards in the history, if possible.
 
+- **Returns:** `Unit`
 
 ### `goForward()`
 
@@ -114,6 +142,7 @@ fun goForward()
 
 Navigates forwards in the history, if possible.
 
+- **Returns:** `Unit`
 
 ### `canGoBack()`
 
@@ -123,6 +152,7 @@ fun canGoBack(): Boolean
 
 Returns true if the browser can navigate backwards.
 
+- **Returns:** `Boolean`
 
 ### `canGoForward()`
 
@@ -132,6 +162,7 @@ fun canGoForward(): Boolean
 
 Returns true if the browser can navigate forwards.
 
+- **Returns:** `Boolean`
 
 ### `reload()`
 
@@ -141,6 +172,8 @@ fun reload(ignoreCache: Boolean = false)
 
 Reloads the current page.
 
+- **Param** `ignoreCache: Boolean` (default: `false`) — Whether to bypass the cache when reloading.
+- **Returns:** `Unit`
 
 ### `stopLoad()`
 
@@ -150,4 +183,5 @@ fun stopLoad()
 
 Stops any pending or current load operation.
 
+- **Returns:** `Unit`
 

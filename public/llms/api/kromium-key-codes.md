@@ -6,7 +6,12 @@ object KromiumKeyCodes
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Standard Virtual Key Codes matching universal USB HID / Windows / AWT VK specifications.
 
 ## Properties
 

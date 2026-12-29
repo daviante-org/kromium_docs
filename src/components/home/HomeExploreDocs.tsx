@@ -19,10 +19,10 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       title: 'Compose Multiplatform',
       description: 'Reactive Compose Multiplatform desktop components, state synchronization, and loading overlays.',
       links: [
-        { label: 'KromiumView Composable', path: '/api/kromium-view' },
-        { label: 'KromiumViewState State Model', path: '/api/kromium-view-state' },
-        { label: 'rememberKromiumState Composable', path: '/api/remember-kromium-state' },
-        { label: 'Desktop UI Integrations (Compose)', path: '/guides/ui-frameworks' },
+        { label: 'Compose Integration (KromiumView)', path: '/guides/ui-frameworks#compose' },
+        { label: 'KromiumNavigationState Reactive Flow', path: '/api/kromium-navigation-state' },
+        { label: 'KromiumState Engine Lifecycle', path: '/api/kromium-state' },
+        { label: 'Compose Sample Application', path: '/guides/sample-applications' },
       ],
     },
     {
@@ -30,10 +30,10 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       title: 'Universal Java Desktop',
       description: 'Embed Kromium in Java Swing, Standard AWT, Eclipse SWT, or JavaFX with pure Java2D OSR.',
       links: [
-        { label: 'Java Swing Integration (JPanel)', path: '/guides/ui-frameworks' },
-        { label: 'Standard AWT Integration (Canvas)', path: '/guides/ui-frameworks' },
-        { label: 'Eclipse SWT Canvas & Bridge', path: '/guides/ui-frameworks' },
-        { label: 'JavaFX Embedded Browser (StackPane)', path: '/guides/ui-frameworks' },
+        { label: 'Java Swing Integration (JPanel)', path: '/guides/ui-frameworks#swing' },
+        { label: 'Standard AWT Integration (Canvas)', path: '/guides/ui-frameworks#awt' },
+        { label: 'Eclipse SWT Canvas & Bridge', path: '/guides/ui-frameworks#swt' },
+        { label: 'JavaFX Embedded Browser (StackPane)', path: '/guides/ui-frameworks#javafx' },
       ],
     },
     {
@@ -42,9 +42,9 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       description: 'Fluent web automation DSL, custom schemes (app://), asynchronous vector PDF export, and scripts.',
       links: [
         { label: 'Web Automation & DOM Inspection', path: '/guides/automation' },
-        { label: 'JavaScript Bridge & Coroutines', path: '/guides/js-bridge' },
+        { label: 'JavaScript Bridge & DevTools', path: '/guides/devtools-search' },
         { label: 'Virtual Custom Schemes (app://)', path: '/guides/custom-schemes' },
-        { label: 'Asynchronous PDF Printing', path: '/guides/pdf-printing' },
+        { label: 'Vector PDF Export & Printing', path: '/guides/pdf-export' },
       ],
     },
     {
@@ -53,8 +53,8 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
       description: 'Dynamic runtime proxy switching, request interception, process isolation, and security sandboxing.',
       links: [
         { label: '7-Tier Enterprise Proxy Architecture', path: '/guides/proxy-configuration' },
-        { label: 'Security Hardening & Sandboxing', path: '/guides/security-sandboxing' },
-        { label: 'Media & WebRTC Permissions', path: '/guides/webrtc-permissions' },
+        { label: 'Downloads, Permissions & Security', path: '/guides/security-sandboxing' },
+        { label: 'Media & Device Permission API', path: '/api/kromium-permission-listener' },
         { label: 'Custom Context Menus', path: '/guides/context-menus' },
       ],
     },
@@ -66,7 +66,7 @@ export function HomeExploreDocs({ onNavigate }: HomeExploreDocsProps) {
         { label: 'Kromium (Engine Singleton)', path: '/api/kromium' },
         { label: 'KromiumBrowser (Master Client)', path: '/api/kromium-browser' },
         { label: 'KromiumConfig (Engine Builder)', path: '/api/kromium-config' },
-        { label: 'View All 45 API Symbols →', path: '/api/kromium-api' },
+        { label: 'View All 84 API Symbols →', path: '/api/overview' },
       ],
     },
   ];

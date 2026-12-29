@@ -1,10 +1,17 @@
 {
-  "latestVersion": "v1.0.1.150-b21",
+  "latestVersion": "v2.0.0.150-b26",
   "versions": [
+    {
+      "version": "v2.0.0.150-b26",
+      "name": "v2.0.0.150-b26",
+      "isLatest": true,
+      "releaseDate": "2026-12-29",
+      "notes": "Major baseline release migrating to JDK 21 LTS, upgrading JCEF to api-1.21-263-b26 (#8), fixing OSR mouse cursor mapping (#9) and non-AWT input focus/caret rendering across all UI toolkits, and resolving macOS JBR Contents/ bundle roots."
+    },
     {
       "version": "v1.0.1.150-b21",
       "name": "v1.0.1.150-b21",
-      "isLatest": true,
+      "isLatest": false,
       "releaseDate": "2026-12-06",
       "notes": "Fixes GitHub API 403 rate-limit engine download failures (#6) by resolving the default JCEF runtime directly from the version-pinned JetBrains CDN."
     },

@@ -4,10 +4,82 @@ import { ApiModule } from '../types/ApiModule';
 import { ApiEntity } from '../types/ApiEntity';
 import { Guide } from '../types/Guide';
 import { ApiSymbol } from '../types/ApiSymbol';
+import { ApiMethodItem } from '../types/ApiMethodItem';
+import { ApiPropertyItem } from '../types/ApiPropertyItem';
+import { ApiVariant } from '../types/ApiVariant';
+
+function normalizeApiSymbol(raw: ApiSymbol, categoryMap?: Map<string, string>): ApiSymbol {
+  const pkg = raw.package || '';
+  const moduleName =
+    raw.module ||
+    (pkg.startsWith('org.daviante.kromium.compose') ? 'kromium-compose' : 'kromium-api');
+  const category = raw.category || categoryMap?.get(raw.id) || 'API Reference';
+  const description = raw.description || raw.summary || '';
+
+  const baseProperties: ApiPropertyItem[] = Array.isArray(raw.properties) ? [...raw.properties] : [];
+  const companionProps: ApiPropertyItem[] = Array.isArray(raw.companionProperties)
+    ? raw.companionProperties
+        .filter((cp) => !baseProperties.some((bp) => bp.name === cp.name && bp.isCompanion))
+        .map((cp) => ({ ...cp, isCompanion: true }))
+    : [];
+  const properties = [...baseProperties, ...companionProps];
+
+  const baseMethods: ApiMethodItem[] = Array.isArray(raw.methods)
+    ? raw.methods.map((m) => ({
+        ...m,
+        returns: m.returns || m.returnType || 'Unit',
+        isSuspend: m.isSuspend ?? /\bsuspend\s+fun\b/.test(m.signature || ''),
+      }))
+    : [];
+  const companionMethods: ApiMethodItem[] = Array.isArray(raw.companionMethods)
+    ? raw.companionMethods
+        .filter(
+          (cm) =>
+            !baseMethods.some(
+              (bm) => bm.name === cm.name && bm.signature.replace(/^@JvmStatic\s+/, '') === cm.signature.replace(/^@JvmStatic\s+/, '')
+            )
+        )
+        .map((cm) => ({
+          ...cm,
+          returns: cm.returns || cm.returnType || 'Unit',
+          isSuspend: cm.isSuspend ?? /\bsuspend\s+fun\b/.test(cm.signature || ''),
+          isCompanion: true,
+        }))
+    : [];
+  const methods = [...baseMethods, ...companionMethods];
+
+  let variants: ApiVariant[] = Array.isArray(raw.variants) ? [...raw.variants] : [];
+  if (variants.length === 0) {
+    if (Array.isArray(raw.enumConstants) && raw.enumConstants.length > 0) {
+      variants = raw.enumConstants.map((ec) => ({
+        name: ec.name,
+        declaration: `${raw.name}.${ec.name}`,
+        description: ec.description || '',
+      }));
+    } else if (Array.isArray(raw.subclasses) && raw.subclasses.length > 0) {
+      variants = raw.subclasses.map((sc) => ({
+        name: sc.name.startsWith(`${raw.name}.`) ? sc.name.slice(raw.name.length + 1) : sc.name,
+        declaration: sc.name,
+        description: sc.description || '',
+      }));
+    }
+  }
+
+  return {
+    ...raw,
+    module: moduleName,
+    category,
+    description,
+    properties,
+    methods,
+    variants,
+  };
+}
 
 class ApiDataService {
   private readonly baseUrl = import.meta.env.BASE_URL;
   private tocCache = new Map<string, TocData>();
+  private categoryBySymbolCache = new Map<string, Map<string, string>>();
   private moduleCache = new Map<string, ApiModule>();
   private entityCache = new Map<string, ApiEntity>();
   private guideCache = new Map<string, Guide>();
@@ -25,6 +97,22 @@ class ApiDataService {
 
     const data: TocData = await response.json();
     this.tocCache.set(version, data);
+
+    const catMap = new Map<string, string>();
+    const apiGroup = data.items.find((item) => item.id === 'api-reference-group');
+    if (apiGroup && apiGroup.children) {
+      for (const pkgNode of apiGroup.children) {
+        if (pkgNode.type === 'package' && pkgNode.children) {
+          for (const ent of pkgNode.children) {
+            if (ent.type === 'entity') {
+              catMap.set(ent.id, pkgNode.title);
+            }
+          }
+        }
+      }
+    }
+    this.categoryBySymbolCache.set(version, catMap);
+
     return data;
   }
 
@@ -116,6 +204,10 @@ class ApiDataService {
             }
           }
 
+          if (!this.categoryBySymbolCache.has(version)) {
+            await this.getTableOfContents(version).catch(() => null);
+          }
+          symbol = normalizeApiSymbol(symbol, this.categoryBySymbolCache.get(version));
           this.individualSymbolCache.set(cacheKey, symbol);
           return symbol;
         }
@@ -198,6 +290,7 @@ class ApiDataService {
 
   clearCache(): void {
     this.tocCache.clear();
+    this.categoryBySymbolCache.clear();
     this.moduleCache.clear();
     this.entityCache.clear();
     this.guideCache.clear();

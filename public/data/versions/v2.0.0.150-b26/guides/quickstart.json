@@ -1,0 +1,72 @@
+{
+  "id": "quickstart",
+  "title": "5-Minute Quickstart Guide",
+  "summary": "Add Kromium to your Gradle project, bootstrap the Chromium engine, and create your first browser instance.",
+  "category": "Getting Started",
+  "readTime": "5 min",
+  "lastUpdated": "2026-12-29",
+  "sections": [
+    {
+      "id": "prerequisites",
+      "title": "Prerequisites",
+      "content": "Before integrating Kromium, ensure your environment meets the minimum runtime requirements:\n- **JDK:** Java 21 LTS or higher (e.g., Eclipse Temurin or JetBrains Runtime).\n- **Supported Operating Systems:**\n  - **Windows:** 10 / 11 (x86_64, ARM64)\n  - **macOS:** 12+ Monterey, Ventura, Sonoma, Sequoia (Intel x86_64, Apple Silicon ARM64)\n  - **Linux:** Ubuntu 20.04+, Debian 11+, Fedora, Arch (x86_64, ARM64) with GTK 3+ installed.",
+      "callout": {
+        "type": "warning",
+        "title": "JDK 21+ Required (Starting in v2.0.0.150-b26)",
+        "message": "Beginning with v2.0.0.150-b26, Kromium compiles to Java 21 LTS bytecode (class version 65.0) to align with active Java LTS support and upstream JetBrains Runtime / JCEF requirements. Projects remaining on JDK 17 should pin to 1.0.1.150-b21 or upgrade their runtime to JDK 21+."
+      }
+    },
+    {
+      "id": "gradle-dependencies",
+      "title": "Adding Gradle Dependencies",
+      "content": "Add Kromium from Maven Central to your `build.gradle.kts` using either direct coordinates or a Gradle Version Catalog (`libs.versions.toml`).",
+      "codeTabs": [
+        {
+          "id": "gradle-kts",
+          "label": "build.gradle.kts",
+          "language": "kotlin",
+          "code": "// build.gradle.kts\nkotlin {\n    jvmToolchain(21)\n}\n\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    val kromiumVersion = \"2.0.0.150-b26\"\n\n    implementation(\"org.daviante.kromium:kromium-api:$kromiumVersion\")\n    implementation(\"org.daviante.kromium:kromium-provider-jcef:$kromiumVersion\")\n\n    // Target UI integration:\n    implementation(\"org.daviante.kromium:kromium-compose:$kromiumVersion\")\n    // implementation(\"org.daviante.kromium:kromium-swing:$kromiumVersion\")\n    // implementation(\"org.daviante.kromium:kromium-javafx:$kromiumVersion\")\n    // implementation(\"org.daviante.kromium:kromium-swt:$kromiumVersion\")\n    // implementation(\"org.daviante.kromium:kromium-awt:$kromiumVersion\")\n}"
+        },
+        {
+          "id": "version-catalog",
+          "label": "libs.versions.toml",
+          "language": "toml",
+          "code": "[versions]\nkromium = \"2.0.0.150-b26\"\n\n[libraries]\nkromium-api = { module = \"org.daviante.kromium:kromium-api\", version.ref = \"kromium\" }\nkromium-provider-jcef = { module = \"org.daviante.kromium:kromium-provider-jcef\", version.ref = \"kromium\" }\n# Choose your UI canvas module:\nkromium-compose = { module = \"org.daviante.kromium:kromium-compose\", version.ref = \"kromium\" }\n# or kromium-swing, kromium-javafx, kromium-swt, kromium-awt"
+        }
+      ]
+    },
+    {
+      "id": "engine-lifecycle",
+      "title": "Basic Engine Lifecycle & First Browser",
+      "content": "Kromium separates the engine lifecycle into three clean stages:\n1. **KromiumEngine**: Manages the underlying native Chromium runtime, process models, and shared cache.\n2. **KromiumClient**: Represents an isolated session (cookies, storage, and global listeners).\n3. **KromiumBrowser**: Represents a single web page view and its control facades.",
+      "codeSnippet": {
+        "language": "kotlin",
+        "code": "val config = KromiumConfig.builder()\n    .browserConfig { b ->\n        b.cachePath(File(System.getProperty(\"user.home\"), \".myapp-cache\").absolutePath)\n    }\n    .build()\n\n// 1. Instantiate and initialize engine\nval engine = Kromium.createEngine(config, JcefProvider)\nengine.initialize() // Suspends until native runtime is extracted and ready\n\n// 2. Create isolated client session\nval client = engine.createClient()\n\n// 3. Create browser instance for your UI toolkit\nval browser = client.createBrowser(\n    url = \"https://example.com\",\n    framework = KromiumUiFramework.SWING\n)"
+      }
+    },
+    {
+      "id": "controlling-browser",
+      "title": "Controlling the Browser",
+      "content": "Once created, browser exposes dedicated facades for all web operations: navigation, DevTools, downloads, cookies, and automation.",
+      "codeSnippet": {
+        "language": "kotlin",
+        "code": "// --- Navigation ---\nbrowser.navigation.loadUrl(\"https://github.com\")\n\n// Suspending load (waits until DOM is ready):\nval loaded = browser.navigation.loadUrl(\n    url = \"https://github.com\",\n    waitUntil = NavigationStage.LOADED,\n    timeoutMs = 15_000L\n)\n\n// --- DevTools ---\nbrowser.devTools.openDevTools()"
+      }
+    },
+    {
+      "id": "reactive-state",
+      "title": "Observing Reactive Navigation State",
+      "content": "browser.navigation.navigationState is a coroutine StateFlow<KromiumNavigationState> that continuously emits real-time loading updates.",
+      "codeSnippet": {
+        "language": "kotlin",
+        "code": "scope.launch {\n    browser.navigation.navigationState.collect { state ->\n        println(\"URL: ${state.url}\")\n        println(\"Page Title: ${state.title}\")\n        println(\"Is Loading: ${state.isLoading}\")\n        println(\"Can Go Back: ${state.canGoBack}\")\n        println(\"Can Go Forward: ${state.canGoForward}\")\n    }\n}"
+      }
+    }
+  ],
+  "relatedApis": [
+    { "name": "Kromium", "path": "/api/kromium" },
+    { "name": "KromiumEngine", "path": "/api/kromium-engine" },
+    { "name": "KromiumBrowser", "path": "/api/kromium-browser" },
+    { "name": "KromiumClient", "path": "/api/kromium-client" }
+  ]
+}

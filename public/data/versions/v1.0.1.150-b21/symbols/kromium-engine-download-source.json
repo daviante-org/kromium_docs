@@ -3,36 +3,55 @@
   "name": "KromiumEngineDownloadSource",
   "kind": "interface",
   "package": "org.daviante.kromium.api.bootstrap",
-  "summary": "Defines the strategy for acquiring the JCEF engine binaries.",
+  "summary": "Defines the strategy for acquiring the JCEF native engine binaries (pinned JetBrains CDN default, offline manual directory, custom direct URL mirror, or GitHub Releases API).",
   "declaration": "sealed interface KromiumEngineDownloadSource",
   "since": "v1.0.0.150-b11",
   "subclasses": [
-    { "name": "KromiumEngineDownloadSource.Manual", "description": "Do not attempt to download the engine. Binaries must be placed manually." },
-    { "name": "KromiumEngineDownloadSource.DirectUrl", "description": "Download the engine from a direct URL resolved dynamically based on current platform." },
-    { "name": "KromiumEngineDownloadSource.GitHubRelease", "description": "Resolve and download the engine from a GitHub Release API endpoint." }
+    {
+      "name": "KromiumEngineDownloadSource.Default",
+      "description": "Default strategy (added in v1.0.1.150-b21). Resolves directly from the version-pinned JetBrains Runtime CDN matching this Kromium release with SHA-512 checksum verification and zero GitHub API calls."
+    },
+    {
+      "name": "KromiumEngineDownloadSource.Manual",
+      "description": "Offline mode: do not attempt any network download. Extracted JCEF binaries must already exist in the configured installDir."
+    },
+    {
+      "name": "KromiumEngineDownloadSource.DirectUrl",
+      "description": "Download the engine archive (and optional checksum) from an explicit static URL or platform-aware URL resolver."
+    },
+    {
+      "name": "KromiumEngineDownloadSource.GitHubRelease",
+      "description": "Resolve and download the engine bundle dynamically from a GitHub Releases API endpoint."
+    }
   ],
   "companionMethods": [
     {
-      "name": "manual",
-      "signature": "fun manual(): KromiumEngineDownloadSource",
+      "name": "defaultSource",
+      "signature": "@JvmStatic fun defaultSource(): KromiumEngineDownloadSource",
       "returnType": "KromiumEngineDownloadSource",
-      "description": "Returns manual download strategy."
+      "description": "Returns the provider's default version-pinned JetBrains CDN download strategy (KromiumEngineDownloadSource.Default)."
+    },
+    {
+      "name": "manual",
+      "signature": "@JvmStatic fun manual(): KromiumEngineDownloadSource",
+      "returnType": "KromiumEngineDownloadSource",
+      "description": "Returns the offline manual installation strategy (zero outbound network calls)."
     },
     {
       "name": "directUrl",
-      "signature": "fun directUrl(bundleUrl: String, checksumUrl: String? = null): KromiumEngineDownloadSource",
+      "signature": "@JvmStatic @JvmOverloads fun directUrl(bundleUrl: String, checksumUrl: String? = null): KromiumEngineDownloadSource",
       "returnType": "KromiumEngineDownloadSource",
-      "description": "Uses a static, hardcoded URL regardless of the platform.",
+      "description": "Uses a static URL regardless of host platform, optionally verifying integrity against a remote checksum file (SHA-512 / SHA-256).",
       "parameters": [
-        { "name": "bundleUrl", "type": "String", "description": "Binary bundle download URL." },
-        { "name": "checksumUrl", "type": "String?", "description": "Optional SHA256 checksum URL.", "optional": true, "defaultValue": "null" }
+        { "name": "bundleUrl", "type": "String", "description": "Binary bundle download URL (.tar.gz or .zip)." },
+        { "name": "checksumUrl", "type": "String?", "description": "Optional SHA-512 or SHA-256 checksum URL.", "optional": true, "defaultValue": "null" }
       ]
     },
     {
       "name": "directUrl",
-      "signature": "fun directUrl(bundleResolver: KromiumPlatformUrlResolver, checksumResolver: KromiumPlatformUrlResolver? = null): KromiumEngineDownloadSource",
+      "signature": "@JvmStatic @JvmOverloads fun directUrl(bundleResolver: KromiumPlatformUrlResolver, checksumResolver: KromiumPlatformUrlResolver? = null): KromiumEngineDownloadSource",
       "returnType": "KromiumEngineDownloadSource",
-      "description": "Uses a dynamic resolver function to determine the URL based on OS and architecture.",
+      "description": "Uses dynamic platform resolvers to select the bundle and checksum URLs based on OS and CPU architecture.",
       "parameters": [
         { "name": "bundleResolver", "type": "KromiumPlatformUrlResolver", "description": "Platform resolver for bundle URL." },
         { "name": "checksumResolver", "type": "KromiumPlatformUrlResolver?", "description": "Optional platform resolver for checksum URL.", "optional": true, "defaultValue": "null" }
@@ -40,9 +59,9 @@
     },
     {
       "name": "githubRelease",
-      "signature": "fun githubRelease(repoOwner: String = \"JetBrains\", repoName: String = \"JetBrainsRuntime\", releaseTag: String? = null, apiBaseUrl: String = \"https://api.github.com\"): KromiumEngineDownloadSource",
+      "signature": "@JvmStatic @JvmOverloads fun githubRelease(repoOwner: String = \"JetBrains\", repoName: String = \"JetBrainsRuntime\", releaseTag: String? = null, apiBaseUrl: String = \"https://api.github.com\"): KromiumEngineDownloadSource",
       "returnType": "KromiumEngineDownloadSource",
-      "description": "Resolves engine release assets from GitHub Releases API.",
+      "description": "Resolves engine release assets from a GitHub Releases API endpoint.",
       "parameters": [
         { "name": "repoOwner", "type": "String", "description": "GitHub repository owner.", "optional": true, "defaultValue": "\"JetBrains\"" },
         { "name": "repoName", "type": "String", "description": "GitHub repository name.", "optional": true, "defaultValue": "\"JetBrainsRuntime\"" },

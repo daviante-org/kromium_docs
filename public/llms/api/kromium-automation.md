@@ -6,7 +6,12 @@ interface KromiumAutomation
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.automation`
+- **Category:** Automation & DOM
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for DOM automation and browser interaction testing. Provides Playwright-style methods for automating interactions with the loaded page.
 
 ## Methods
 
@@ -18,6 +23,7 @@ fun emulateDesktopEnvironment()
 
 Injects JavaScript into the active page to normalize the headless environment and emulate a standard interactive desktop session.
 
+- **Returns:** `Unit`
 
 ### `simulateClick()`
 
@@ -27,6 +33,9 @@ fun simulateClick(x: Int, y: Int)
 
 Simulates a click event at the specified viewport coordinates.
 
+- **Param** `x: Int` — Horizontal pixel coordinate.
+- **Param** `y: Int` — Vertical pixel coordinate.
+- **Returns:** `Unit`
 
 ### `waitForSelector()`
 
@@ -36,6 +45,9 @@ suspend fun waitForSelector(selector: String, timeoutMs: Long = 10_000L): Boolea
 
 Suspends until an element matching the CSS selector is attached to the DOM.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForSelectorAsync()`
 
@@ -45,6 +57,9 @@ fun waitForSelectorAsync(selector: String, timeoutMs: Long = 10_000L): Completab
 
 Asynchronously awaits an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForUrl()`
 
@@ -54,6 +69,10 @@ suspend fun waitForUrl(pattern: String, isRegex: Boolean = false, timeoutMs: Lon
 
 Suspends until current URL matches target pattern.
 
+- **Param** `pattern: String` — URL substring or regex pattern.
+- **Param** `isRegex: Boolean` (default: `false`) — Whether pattern is regex.
+- **Param** `timeoutMs: Long` (default: `15000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForUrlAsync()`
 
@@ -63,6 +82,10 @@ fun waitForUrlAsync(pattern: String, isRegex: Boolean = false, timeoutMs: Long =
 
 Asynchronously awaits matching URL.
 
+- **Param** `pattern: String` — URL substring or regex pattern.
+- **Param** `isRegex: Boolean` (default: `false`) — Whether pattern is regex.
+- **Param** `timeoutMs: Long` (default: `15000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `click()`
 
@@ -72,6 +95,9 @@ suspend fun click(selector: String, timeoutMs: Long = 10_000L): Boolean
 
 Clicks an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `clickAsync()`
 
@@ -81,6 +107,9 @@ fun clickAsync(selector: String, timeoutMs: Long = 10_000L): CompletableFuture<B
 
 Asynchronously clicks an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `fill()`
 
@@ -90,6 +119,10 @@ suspend fun fill(selector: String, value: String, timeoutMs: Long = 10_000L): Bo
 
 Sets the value of an input element matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `value: String` — Input value to set.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `fillAsync()`
 
@@ -99,6 +132,10 @@ fun fillAsync(selector: String, value: String, timeoutMs: Long = 10_000L): Compl
 
 Asynchronously sets the value of an input element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `value: String` — Input value to set.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `type()`
 
@@ -108,6 +145,11 @@ suspend fun type(selector: String, text: String, delayMs: Long = 20L, timeoutMs:
 
 Types text into an element character by character with keystroke delay.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `text: String` — Text to type.
+- **Param** `delayMs: Long` (default: `20L`) — Delay between keystrokes in ms.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `typeAsync()`
 
@@ -117,6 +159,11 @@ fun typeAsync(selector: String, text: String, delayMs: Long = 20L, timeoutMs: Lo
 
 Asynchronously types text into an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `text: String` — Text to type.
+- **Param** `delayMs: Long` (default: `20L`) — Delay between keystrokes in ms.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `selectOption()`
 
@@ -126,6 +173,10 @@ suspend fun selectOption(selector: String, value: String, timeoutMs: Long = 10_0
 
 Selects an option in a dropdown select element.
 
+- **Param** `selector: String` — CSS selector for select element.
+- **Param** `value: String` — Option value to select.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `selectOptionAsync()`
 
@@ -135,6 +186,10 @@ fun selectOptionAsync(selector: String, value: String, timeoutMs: Long = 10_000L
 
 Asynchronously selects an option in a dropdown select element.
 
+- **Param** `selector: String` — CSS selector for select element.
+- **Param** `value: String` — Option value to select.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `getTextContent()`
 
@@ -144,6 +199,9 @@ suspend fun getTextContent(selector: String, timeoutMs: Long = 10_000L): String?
 
 Retrieves the inner text content of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `String?`
 
 ### `getTextContentAsync()`
 
@@ -153,6 +211,9 @@ fun getTextContentAsync(selector: String, timeoutMs: Long = 10_000L): Completabl
 
 Asynchronously retrieves the inner text content of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<String?>`
 
 ### `getAttribute()`
 
@@ -162,6 +223,10 @@ suspend fun getAttribute(selector: String, attribute: String, timeoutMs: Long = 
 
 Retrieves an attribute value of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `attribute: String` — Attribute name.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `String?`
 
 ### `getAttributeAsync()`
 
@@ -171,6 +236,10 @@ fun getAttributeAsync(selector: String, attribute: String, timeoutMs: Long = 10_
 
 Asynchronously retrieves an attribute value of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `attribute: String` — Attribute name.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<String?>`
 
 ### `isVisible()`
 
@@ -180,6 +249,8 @@ suspend fun isVisible(selector: String): Boolean
 
 Checks if an element matching selector is visible.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Boolean`
 
 ### `isVisibleAsync()`
 
@@ -189,6 +260,8 @@ fun isVisibleAsync(selector: String): CompletableFuture<Boolean>
 
 Asynchronously checks if an element is visible.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `isChecked()`
 
@@ -198,6 +271,8 @@ suspend fun isChecked(selector: String): Boolean
 
 Checks if a checkbox or radio button is checked.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Boolean`
 
 ### `isCheckedAsync()`
 
@@ -207,6 +282,8 @@ fun isCheckedAsync(selector: String): CompletableFuture<Boolean>
 
 Asynchronously checks if a checkbox or radio button is checked.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `count()`
 
@@ -216,6 +293,8 @@ suspend fun count(selector: String): Int
 
 Returns the number of elements matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Int`
 
 ### `countAsync()`
 
@@ -225,4 +304,6 @@ fun countAsync(selector: String): CompletableFuture<Int>
 
 Asynchronously returns the number of elements matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Int>`
 

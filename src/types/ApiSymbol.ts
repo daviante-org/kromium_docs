@@ -5,6 +5,13 @@ import { ApiMethodItem } from './ApiMethodItem';
 import { ApiExceptionItem } from './ApiExceptionItem';
 import { ApiFrameworkExample } from './ApiFrameworkExample';
 import { ApiVersionHistoryItem } from './ApiVersionHistoryItem';
+import { ApiParameter } from './ApiParameter';
+
+export interface ApiConstructorItem {
+  signature: string;
+  description?: string;
+  parameters?: ApiParameter[];
+}
 
 export interface ApiSymbol {
   id: string;
@@ -22,11 +29,16 @@ export interface ApiSymbol {
   versionHistory?: ApiVersionHistoryItem[];
   versions?: string[] | Record<string, Partial<ApiSymbol>>;
   whenToUse?: string;
+  constructors?: ApiConstructorItem[];
   options?: ApiOption[];
   properties?: ApiPropertyItem[];
+  companionProperties?: ApiPropertyItem[];
   methods?: ApiMethodItem[];
+  companionMethods?: ApiMethodItem[];
   exceptions?: ApiExceptionItem[];
   variants?: ApiVariant[];
+  enumConstants?: { name: string; description?: string }[];
+  subclasses?: { name: string; description?: string }[];
   frameworkExamples?: ApiFrameworkExample[];
   package?: string;
   versionMap?: Record<string, Partial<ApiSymbol>>;

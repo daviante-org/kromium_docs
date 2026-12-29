@@ -6,7 +6,12 @@ interface KromiumMenuBuilder
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Declarative builder for configuring browser right-click context menus.
 
 ## Properties
 
@@ -25,6 +30,7 @@ fun clear(): KromiumMenuBuilder
 
 Clears all existing default menu items from the context menu.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `clearDefaults()`
 
@@ -34,6 +40,7 @@ fun clearDefaults(): KromiumMenuBuilder
 
 Clears all existing default menu items (alias for Java / fluent style).
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `removeDefault()`
 
@@ -43,6 +50,7 @@ fun removeDefault(menuId: Int): KromiumMenuBuilder
 
 Removes a specific menu item by its integer command ID.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addItem()`
 
@@ -52,6 +60,7 @@ fun addItem(label: String, enabled: Boolean = true, action: (KromiumContextMenuC
 
 Adds a standard clickable context menu item with an action callback.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `item()`
 
@@ -61,6 +70,7 @@ fun item(label: String, enabled: Boolean = true, action: (KromiumContextMenuCont
 
 Kotlin DSL alias for addItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addCheckItem()`
 
@@ -70,6 +80,7 @@ fun addCheckItem(label: String, checked: Boolean, enabled: Boolean = true, onTog
 
 Adds a checkable (checkbox) menu item.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `checkItem()`
 
@@ -79,6 +90,7 @@ fun checkItem(label: String, checked: Boolean, enabled: Boolean = true, onToggle
 
 Kotlin DSL alias for addCheckItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addRadioItem()`
 
@@ -88,6 +100,7 @@ fun addRadioItem(label: String, checked: Boolean, groupId: Int, enabled: Boolean
 
 Adds a radio menu item belonging to a mutual-exclusion group.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `radioItem()`
 
@@ -97,6 +110,7 @@ fun radioItem(label: String, checked: Boolean, groupId: Int, enabled: Boolean = 
 
 Kotlin DSL alias for addRadioItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addSeparator()`
 
@@ -106,6 +120,7 @@ fun addSeparator(): KromiumMenuBuilder
 
 Adds a visual separator line between menu items.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `separator()`
 
@@ -115,6 +130,7 @@ fun separator(): KromiumMenuBuilder
 
 Kotlin DSL alias for addSeparator.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addSubMenu()`
 
@@ -124,6 +140,7 @@ fun addSubMenu(label: String, block: (KromiumMenuBuilder) -> Unit): KromiumMenuB
 
 Adds a nested submenu with its own child builder.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `subMenu()`
 
@@ -133,6 +150,7 @@ fun subMenu(label: String, block: KromiumMenuBuilder.() -> Unit): KromiumMenuBui
 
 Kotlin DSL alias for addSubMenu.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `back()`
 
@@ -142,6 +160,7 @@ fun back(label: String = "Back"): KromiumMenuBuilder
 
 Adds the native Back command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `forward()`
 
@@ -151,6 +170,7 @@ fun forward(label: String = "Forward"): KromiumMenuBuilder
 
 Adds the native Forward command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `reload()`
 
@@ -160,6 +180,7 @@ fun reload(label: String = "Reload"): KromiumMenuBuilder
 
 Adds the native Reload command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `print()`
 
@@ -169,6 +190,7 @@ fun print(label: String = "Print..."): KromiumMenuBuilder
 
 Adds the native Print command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `viewSource()`
 
@@ -178,6 +200,7 @@ fun viewSource(label: String = "View Page Source"): KromiumMenuBuilder
 
 Adds the native View Page Source command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copy()`
 
@@ -187,6 +210,7 @@ fun copy(label: String = "Copy"): KromiumMenuBuilder
 
 Adds the native Copy command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `cut()`
 
@@ -196,6 +220,7 @@ fun cut(label: String = "Cut"): KromiumMenuBuilder
 
 Adds the native Cut command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `paste()`
 
@@ -205,6 +230,7 @@ fun paste(label: String = "Paste"): KromiumMenuBuilder
 
 Adds the native Paste command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `selectAll()`
 
@@ -214,6 +240,7 @@ fun selectAll(label: String = "Select All"): KromiumMenuBuilder
 
 Adds the native Select All command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `inspectElement()`
 
@@ -223,6 +250,7 @@ fun inspectElement(label: String = "Inspect Element"): KromiumMenuBuilder
 
 Turnkey action: Opens DevTools targeting clicked element coordinates.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copyLink()`
 
@@ -232,6 +260,7 @@ fun copyLink(label: String = "Copy Link Address"): KromiumMenuBuilder
 
 Turnkey action: Copies target link URL to clipboard if on hyperlink.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `saveImageAs()`
 
@@ -241,6 +270,7 @@ fun saveImageAs(label: String = "Save Image As..."): KromiumMenuBuilder
 
 Turnkey action: Triggers download for image/media under cursor.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copyImageUrl()`
 
@@ -250,6 +280,7 @@ fun copyImageUrl(label: String = "Copy Image Address"): KromiumMenuBuilder
 
 Turnkey action: Copies media/image source URL to clipboard.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `searchWeb()`
 
@@ -259,4 +290,5 @@ fun searchWeb(labelFormat: String = "Search Google for \"%s\"", engineUrl: Strin
 
 Turnkey action: Searches web for selected text.
 
+- **Returns:** `KromiumMenuBuilder`
 

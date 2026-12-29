@@ -1,10 +1,33 @@
 # Troubleshooting & FAQ
 
-> Solutions for JVM module access errors, GPU rasterization failures, VM/Docker environments, and platform-specific native dependencies.
+> Solutions for JDK 21 baseline requirements, macOS bundle layouts, JVM module access errors, GPU rasterization failures, and Linux native dependencies.
 
 - **Category:** Getting Started
-- **Read Time:** 7 min
-- **Last Updated:** 2026-10-01
+- **Read Time:** 8 min
+- **Last Updated:** 2026-12-29
+
+## JDK 21+ Requirement (UnsupportedClassVersionError: class file version 65.0)
+
+Starting with `v2.0.0.150-b26`, Kromium targets **JDK 21 LTS** (Java class file version `65.0`). Running a `2.x` artifact on Java 17 will throw `java.lang.UnsupportedClassVersionError`.
+
+Configure your Gradle project to use a JDK 21+ toolchain, or pin to `1.0.1.150-b21` if your application must remain on JDK 17:
+
+```kotlin
+// build.gradle.kts (Recommended: upgrade to JDK 21 LTS)
+kotlin {
+    jvmToolchain(21)
+}
+
+// Legacy JDK 17 fallback:
+// implementation("org.daviante.kromium:kromium-api:1.0.1.150-b21")
+```
+
+## macOS JBR Contents/ Bundle Structure & Host jawt Loading
+
+Official JetBrains CDN macOS archives (`jbr_jcef-*-osx-*.tar.gz`) extract with an outer `Contents/` directory (`Contents/Frameworks/`, `Contents/Home/lib/`, and `Contents/_CodeSignature/`).
+
+- **Keep `Contents/` intact on Apple Silicon:** Do not strip or flatten `Contents/` when packaging offline macOS runtimes—removing `Contents/_CodeSignature` invalidates Apple Silicon code-signature verification.
+- **Automatic Bundle & `jawt` Resolution:** Kromium `v2.0.0.150-b26+` automatically resolves both standard `installDir/Contents/{Frameworks,Home}` bundles and legacy pre-flattened layouts without redundant startup re-downloads, and loads `jawt` from the running **host JVM** (`System.loadLibrary("jawt")`) first so a JDK 21 host process never conflicts with JBR 25's bundled `libjawt.dylib`.
 
 ## Java 9+ JVM Module Access (--add-opens)
 

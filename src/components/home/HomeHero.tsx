@@ -27,28 +27,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
-import org.daviante.kromium.api.core.Kromium
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.daviante.kromium.api.Kromium
 import org.daviante.kromium.api.config.KromiumConfig
+import org.daviante.kromium.api.core.KromiumBrowser
+import org.daviante.kromium.api.ui.KromiumUiFramework
 import org.daviante.kromium.compose.KromiumView
-import org.daviante.kromium.jcef.provider.JcefProvider
+import org.daviante.kromium.jcef.JcefProvider
 
 fun main() = application {
-    val engine = remember {
-        val config = KromiumConfig.builder()
-            .browserConfig { it.appName("KromiumApp") }
-            .build()
-        Kromium.createEngine(config, JcefProvider).also { it.initialize() }
+    var browser by remember { mutableStateOf<KromiumBrowser?>(null) }
+
+    LaunchedEffect(Unit) {
+        browser = withContext(Dispatchers.IO) {
+            val config = KromiumConfig.builder().build()
+            val engine = Kromium.createEngine(config, JcefProvider)
+            engine.initialize()
+            engine.createClient().createBrowser(
+                url = "https://github.com/daviante-org/kromium",
+                framework = KromiumUiFramework.COMPOSE
+            )
+        }
     }
-    val browser = remember { engine.createBrowser("https://github.com/daviante-org/kromium") }
 
     Window(onCloseRequest = ::exitApplication, title = "Kromium Compose Desktop") {
-        KromiumView(
-            browser = browser,
-            modifier = Modifier.fillMaxSize(),
-            loadingContent = {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            }
-        )
+        browser?.let { activeBrowser ->
+            KromiumView(
+                browser = activeBrowser,
+                modifier = Modifier.fillMaxSize(),
+                loadingContent = {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+            )
+        }
     }
 }`,
     },
@@ -57,28 +69,31 @@ fun main() = application {
       label: 'SwingApp.java (Pure Java)',
       shortLabel: 'Swing (Java)',
       language: 'java',
-      code: `import org.daviante.kromium.api.core.Kromium;
-import org.daviante.kromium.api.core.KromiumBrowser;
-import org.daviante.kromium.api.core.KromiumEngine;
+      code: `import kotlin.jvm.JvmClassMappingKt;
+import org.daviante.kromium.api.Kromium;
 import org.daviante.kromium.api.config.KromiumConfig;
-import org.daviante.kromium.jcef.provider.JcefProvider;
-import org.daviante.kromium.swing.KromiumSwingCanvas;
+import org.daviante.kromium.api.core.KromiumBrowser;
+import org.daviante.kromium.api.core.KromiumClient;
+import org.daviante.kromium.api.core.KromiumEngine;
+import org.daviante.kromium.api.ui.KromiumUiFramework;
+import org.daviante.kromium.jcef.JcefProvider;
 
 import javax.swing.*;
 import java.awt.*;
 
 public class SwingApp {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            KromiumConfig config = KromiumConfig.builder()
-                .browserConfig(b -> b.appName("SwingApp"))
-                .build();
+        KromiumConfig config = KromiumConfig.builder().build();
+        KromiumEngine engine = Kromium.createEngine(config, JcefProvider.INSTANCE);
 
-            KromiumEngine engine = Kromium.createEngine(config, JcefProvider.INSTANCE);
-            engine.initialize();
-
-            KromiumBrowser browser = engine.createBrowser("https://github.com/daviante-org/kromium");
-            KromiumSwingCanvas canvas = new KromiumSwingCanvas(browser);
+        engine.initializeAsync().thenRun(() -> SwingUtilities.invokeLater(() -> {
+            KromiumClient client = engine.createClient();
+            KromiumBrowser browser = client.createBrowser(
+                "https://github.com/daviante-org/kromium",
+                KromiumUiFramework.SWING
+            );
+            JPanel canvas = (JPanel) browser.getView().getSurface()
+                .unwrap(JvmClassMappingKt.getKotlinClass(Component.class));
 
             JFrame frame = new JFrame("Kromium Swing Browser");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -87,7 +102,7 @@ public class SwingApp {
             frame.add(canvas, BorderLayout.CENTER);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
-        });
+        }));
     }
 }`,
     },
@@ -173,6 +188,9 @@ dependencies {
                 <strong className="font-semibold font-mono">{version}</strong> (Latest) • Compose Desktop & Universal Java (Swing, AWT, SWT, JavaFX)
               </span>
             </button>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-amber-500/30 dark:border-amber-400/30 text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 font-mono">
+              JDK 21+ LTS
+            </span>
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border border-slate-200/80 dark:border-slate-800/80 text-slate-500 dark:text-slate-400 bg-transparent">
               Apache 2.0 Open Source
             </span>

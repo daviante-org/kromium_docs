@@ -3,8 +3,8 @@
 > Learn how to embed Kromium's off-screen rendering (OSR) surface in Jetpack Compose, Swing, JavaFX, SWT, and AWT.
 
 - **Category:** UI Integrations
-- **Read Time:** 10 min
-- **Last Updated:** 2026-10-01
+- **Read Time:** 11 min
+- **Last Updated:** 2026-12-29
 
 ## Supported UI Frameworks
 
@@ -97,6 +97,13 @@ frame.add(awtCanvas, BorderLayout.CENTER)
 frame.setSize(1280, 800)
 frame.isVisible = true
 ```
+
+## Input, Mouse Cursors & Focus Handling
+
+Kromium's OSR surfaces automatically synchronize pointer cursors, keyboard events, and input focus across all five desktop UI toolkits without manual event wiring:
+
+- **Native Cursor Synchronization:** Chromium cursor changes (pointing hand over links/buttons, I-beam over text and `<input>` fields, crosshair, wait, move, and all directional resize cursors) map 1:1 to each toolkit's native cursor primitives (`java.awt.Cursor`, `javafx.scene.Cursor`, and `SWT.CURSOR_*`). Updates dispatch onto the owning UI thread (`SwingUtilities`, AWT `EventQueue`, JavaFX Application Thread, or SWT `Display`) with redundant-update guards to prevent cursor flicker, and `KromiumSwtCanvas` automatically restores active cursor state across `mouseExit` / `mouseEnter` boundaries.
+- **Toolkit-Scoped Input Focus & Carets:** AWT focus bridging (`JcefFocusAdapter`) attaches exclusively to AWT-backed toolkits (`COMPOSE`, `SWING`, and `AWT`), allowing non-AWT OSR surfaces (`JAVAFX`, `SWT`, and `HEADLESS`) to retain native Chromium `<input>` / `<textarea>` focus and blinking text carets without AWT component interference.
 
 ## Related APIs
 

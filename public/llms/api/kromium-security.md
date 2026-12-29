@@ -6,7 +6,12 @@ interface KromiumSecurity
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for managing browser security rules such as host locking.
 
 ## Properties
 

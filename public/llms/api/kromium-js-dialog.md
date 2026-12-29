@@ -13,7 +13,12 @@ class KromiumJsDialog(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Encapsulates a JavaScript alert, confirm, or prompt dialog with thread-safe continuation.
 
 ## Properties
 
@@ -35,6 +40,8 @@ fun confirm(promptResult: String = defaultPromptText)
 
 Confirms or accepts the dialog. For prompts, passes promptResult back to the JavaScript engine.
 
+- **Param** `promptResult: String` (default: `defaultPromptText`) — Prompt input response value.
+- **Returns:** `Unit`
 
 ### `cancel()`
 
@@ -44,4 +51,5 @@ fun cancel()
 
 Cancels or dismisses the dialog.
 
+- **Returns:** `Unit`
 

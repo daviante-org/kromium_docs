@@ -9,7 +9,7 @@ Official documentation and interactive API reference website for [**Kromium**](h
 
 ## Features
 
-- **Versioned Documentation & API Reference:** Switch seamlessly between published Kromium releases (`v1.0.0.150-b11` through `v1.0.0.150-b21`) via `public/data/versions/manifest.json`.
+- **Versioned Documentation & API Reference:** Switch seamlessly between published Kromium releases (`v1.0.0.150-b11` through `v2.0.0.150-b26`) via `public/data/versions/manifest.json`.
 - **Instant Client-Side Search:** Full-text fuzzy search powered by `minisearch` across all guides and API symbols.
 - **Framework-Specific Code Tabs:** Ready-to-copy Compose Multiplatform, Java Swing, and Gradle (`mavenCentral()`) examples.
 - **LLM-Ready Exports:** Automatically generates `public/llms.txt`, `public/llms-full.txt`, per-page markdown under `public/llms/`, and `public/sitemap.xml`.
@@ -58,7 +58,7 @@ kromium_docs/
 │   ├── data/
 │   │   └── versions/
 │   │       ├── manifest.json             # Version registry & latestVersion pointer
-│   │       └── v1.0.0.150-b21/           # Versioned docs snapshot
+│   │       └── v2.0.0.150-b26/           # Versioned docs snapshot
 │   │           ├── toc.json              # Sidebar navigation & version metadata
 │   │           ├── guides/               # Guide JSON articles
 │   │           └── symbols/              # API reference JSON specs
@@ -79,7 +79,7 @@ kromium_docs/
 
 ## Adding a New Kromium Release
 
-1. Copy the latest folder under `public/data/versions/` to the new version directory (e.g. `v1.0.0.150-bXX`).
+1. Copy the latest folder under `public/data/versions/` to the new version directory (e.g. `v2.0.0.150-bXX`).
 2. Update `"version"` in the new `toc.json` and update version snippets in `guides/quickstart.json` (and any changed API symbols).
 3. Add the new entry to `public/data/versions/manifest.json` and update `"latestVersion"` and `"isLatest"`.
 4. Update the default version list in `src/context/VersionProvider.tsx`.

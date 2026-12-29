@@ -6,7 +6,12 @@ interface KromiumClipboard
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.automation`
+- **Category:** Automation & DOM
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for clipboard and editing operations.
 
 ## Methods
 
@@ -18,6 +23,7 @@ fun copy()
 
 Copies the current selection to the clipboard.
 
+- **Returns:** `Unit`
 
 ### `paste()`
 
@@ -27,6 +33,7 @@ fun paste()
 
 Pastes the clipboard content into the current focused element.
 
+- **Returns:** `Unit`
 
 ### `cut()`
 
@@ -36,6 +43,7 @@ fun cut()
 
 Cuts the current selection to the clipboard.
 
+- **Returns:** `Unit`
 
 ### `selectAll()`
 
@@ -45,6 +53,7 @@ fun selectAll()
 
 Selects all text/content in the current focused element.
 
+- **Returns:** `Unit`
 
 ### `undo()`
 
@@ -54,6 +63,7 @@ fun undo()
 
 Undoes the last editing action.
 
+- **Returns:** `Unit`
 
 ### `redo()`
 
@@ -63,4 +73,5 @@ fun redo()
 
 Redoes the last undone editing action.
 
+- **Returns:** `Unit`
 

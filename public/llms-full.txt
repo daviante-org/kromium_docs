@@ -1,5 +1,6 @@
 # Kromium Library — Complete Documentation Manual
-**Version:** v1.0.1.150-b21  
+**Version:** v2.0.0.150-b26  
+**Minimum Java Runtime:** JDK 21 LTS+  
 **Package:** `org.daviante.kromium`  
 **Repository:** https://github.com/daviante-org/kromium  
 
@@ -16,30 +17,39 @@
 
 - **Category:** Getting Started
 - **Read Time:** 5 min
-- **Last Updated:** 2026-12-06
+- **Last Updated:** 2026-12-29
 
 ## Prerequisites
 
 Before integrating Kromium, ensure your environment meets the minimum runtime requirements:
-- **JDK:** Java 17 or higher (Java 21 LTS recommended, e.g., Eclipse Temurin).
+- **JDK:** Java 21 LTS or higher (e.g., Eclipse Temurin or JetBrains Runtime).
 - **Supported Operating Systems:**
   - **Windows:** 10 / 11 (x86_64, ARM64)
   - **macOS:** 12+ Monterey, Ventura, Sonoma, Sequoia (Intel x86_64, Apple Silicon ARM64)
   - **Linux:** Ubuntu 20.04+, Debian 11+, Fedora, Arch (x86_64, ARM64) with GTK 3+ installed.
 
+> [!WARNING]
+> **JDK 21+ Required (Starting in v2.0.0.150-b26):** Beginning with v2.0.0.150-b26, Kromium compiles to Java 21 LTS bytecode (class version 65.0) to align with active Java LTS support and upstream JetBrains Runtime / JCEF requirements. Projects remaining on JDK 17 should pin to 1.0.1.150-b21 or upgrade their runtime to JDK 21+.
+
 ## Adding Gradle Dependencies
 
-Add Kromium from Maven Central to your build.gradle.kts using either Gradle Version Catalog or direct coordinates.
+Add Kromium from Maven Central to your `build.gradle.kts` using either direct coordinates or a Gradle Version Catalog (`libs.versions.toml`).
+
+### build.gradle.kts
 
 ```kotlin
 // build.gradle.kts
+kotlin {
+    jvmToolchain(21)
+}
+
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    val kromiumVersion = "1.0.1.150-b21"
-    
+    val kromiumVersion = "2.0.0.150-b26"
+
     implementation("org.daviante.kromium:kromium-api:$kromiumVersion")
     implementation("org.daviante.kromium:kromium-provider-jcef:$kromiumVersion")
 
@@ -50,6 +60,20 @@ dependencies {
     // implementation("org.daviante.kromium:kromium-swt:$kromiumVersion")
     // implementation("org.daviante.kromium:kromium-awt:$kromiumVersion")
 }
+```
+
+### libs.versions.toml
+
+```toml
+[versions]
+kromium = "2.0.0.150-b26"
+
+[libraries]
+kromium-api = { module = "org.daviante.kromium:kromium-api", version.ref = "kromium" }
+kromium-provider-jcef = { module = "org.daviante.kromium:kromium-provider-jcef", version.ref = "kromium" }
+# Choose your UI canvas module:
+kromium-compose = { module = "org.daviante.kromium:kromium-compose", version.ref = "kromium" }
+# or kromium-swing, kromium-javafx, kromium-swt, kromium-awt
 ```
 
 ## Basic Engine Lifecycle & First Browser
@@ -67,7 +91,7 @@ val config = KromiumConfig.builder()
     .build()
 
 // 1. Instantiate and initialize engine
-val engine = Kromium.createEngine(config)
+val engine = Kromium.createEngine(config, JcefProvider)
 engine.initialize() // Suspends until native runtime is extracted and ready
 
 // 2. Create isolated client session
@@ -130,8 +154,8 @@ scope.launch {
 > Learn how to embed Kromium's off-screen rendering (OSR) surface in Jetpack Compose, Swing, JavaFX, SWT, and AWT.
 
 - **Category:** UI Integrations
-- **Read Time:** 10 min
-- **Last Updated:** 2026-10-01
+- **Read Time:** 11 min
+- **Last Updated:** 2026-12-29
 
 ## Supported UI Frameworks
 
@@ -225,6 +249,13 @@ frame.setSize(1280, 800)
 frame.isVisible = true
 ```
 
+## Input, Mouse Cursors & Focus Handling
+
+Kromium's OSR surfaces automatically synchronize pointer cursors, keyboard events, and input focus across all five desktop UI toolkits without manual event wiring:
+
+- **Native Cursor Synchronization:** Chromium cursor changes (pointing hand over links/buttons, I-beam over text and `<input>` fields, crosshair, wait, move, and all directional resize cursors) map 1:1 to each toolkit's native cursor primitives (`java.awt.Cursor`, `javafx.scene.Cursor`, and `SWT.CURSOR_*`). Updates dispatch onto the owning UI thread (`SwingUtilities`, AWT `EventQueue`, JavaFX Application Thread, or SWT `Display`) with redundant-update guards to prevent cursor flicker, and `KromiumSwtCanvas` automatically restores active cursor state across `mouseExit` / `mouseEnter` boundaries.
+- **Toolkit-Scoped Input Focus & Carets:** AWT focus bridging (`JcefFocusAdapter`) attaches exclusively to AWT-backed toolkits (`COMPOSE`, `SWING`, and `AWT`), allowing non-AWT OSR surfaces (`JAVAFX`, `SWT`, and `HEADLESS`) to retain native Chromium `<input>` / `<textarea>` focus and blinking text carets without AWT component interference.
+
 ## Related APIs
 
 - [KromiumUiFramework](/llms/api/kromium-ui-framework.md)
@@ -240,37 +271,67 @@ frame.isVisible = true
 
 - **Category:** Deployment
 - **Read Time:** 4 min
-- **Last Updated:** 2026-12-05
+- **Last Updated:** 2026-12-29
 
 ## Overview & Architecture
 
 Kromium publishes all official modules directly to **Maven Central** under the verified `org.daviante` namespace (`org.daviante.kromium:*`) via Sonatype Central Portal.
 
 ### Benefits of Maven Central
-- **Zero Extra Configuration:** Works out of the box with `mavenCentral()` — no custom repository URLs or authentication tokens required.
+- **Zero Extra Configuration:** Works out of the box with `mavenCentral()` (Gradle) or default Maven Central resolution (`pom.xml`) — no custom repository URLs or authentication tokens required.
 - **Cryptographically Signed:** Every JAR, sources JAR, javadoc JAR, and POM is GPG-signed.
 - **Immutable & Enterprise-Ready:** Permanent, globally cached artifact hosting trusted by corporate and CI environments.
+- **JDK 21 LTS Baseline (`2.0.0+`):** Artifacts from `2.0.0.150-b26` onward target **JDK 21 LTS** (projects locked to JDK 17 should pin to `1.0.1.150-b21`).
 
 ## Configuring Downstream Projects
 
-Add `mavenCentral()` to your repositories block and declare the Kromium modules you need.
+Declare the Kromium core API, native JCEF provider, and your target UI canvas module from Maven Central:
+
+### Gradle (build.gradle.kts)
 
 ```kotlin
-// build.gradle.kts
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation("org.daviante.kromium:kromium-api:<version>")
-    implementation("org.daviante.kromium:kromium-provider-jcef:<version>")
-    implementation("org.daviante.kromium:kromium-compose:<version>")
+    val kromiumVersion = "2.0.0.150-b26"
+
+    implementation("org.daviante.kromium:kromium-api:$kromiumVersion")
+    implementation("org.daviante.kromium:kromium-provider-jcef:$kromiumVersion")
+
+    // Add your UI toolkit integration:
+    implementation("org.daviante.kromium:kromium-compose:$kromiumVersion")
+    // or: kromium-swing, kromium-javafx, kromium-swt, kromium-awt
 }
+```
+
+### Maven (pom.xml)
+
+```markup
+<dependencies>
+  <dependency>
+    <groupId>org.daviante.kromium</groupId>
+    <artifactId>kromium-api</artifactId>
+    <version>2.0.0.150-b26</version>
+  </dependency>
+  <dependency>
+    <groupId>org.daviante.kromium</groupId>
+    <artifactId>kromium-provider-jcef</artifactId>
+    <version>2.0.0.150-b26</version>
+  </dependency>
+  <dependency>
+    <groupId>org.daviante.kromium</groupId>
+    <artifactId>kromium-swing</artifactId>
+    <version>2.0.0.150-b26</version>
+  </dependency>
+</dependencies>
 ```
 
 ## Related APIs
 
 - [KromiumEngineDownloadConfig](/llms/api/kromium-engine-download-config.md)
+- [KromiumEngineDownloadSource](/llms/api/kromium-engine-download-source.md)
 
 
 ---
@@ -280,18 +341,18 @@ dependencies {
 > Load pre-extracted JCEF native binaries completely offline, configure a custom install directory, or download from an internal corporate mirror.
 
 - **Category:** Getting Started
-- **Read Time:** 5 min
-- **Last Updated:** 2026-12-06
+- **Read Time:** 6 min
+- **Last Updated:** 2026-12-29
 
 ## Overview
 
-By default, Kromium downloads and extracts the matching JetBrains JCEF native runtime automatically on first startup. For **air-gapped environments**, **slow/unreliable networks**, or **bundled desktop installers**, Kromium supports loading JCEF completely offline with zero network requests.
+By default (`KromiumEngineDownloadSource.Default`), Kromium downloads and extracts the matching JetBrains JCEF native runtime automatically on first startup. For **air-gapped environments**, **slow/unreliable networks**, or **bundled desktop installers**, Kromium supports loading JCEF completely offline with zero network requests.
 
 When valid native binaries are present in your configured `installDir`, Kromium detects them automatically (and self-heals `install.lock`), skipping the download step entirely.
 
 ## 1. Download & Extract the JCEF Runtime
 
-Download the matching JBR-with-JCEF archive for `v1.0.1.150-b21` from JetBrains' official CDN and extract it to a local folder:
+Download the matching JBR-with-JCEF archive for `v2.0.0.150-b26` (bundled JCEF API `150.0.14` / `api-1.21-263-b26`) from JetBrains' official CDN and extract it to a local folder:
 
 - **Windows (x64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-x64-b635.117.tar.gz`
 - **Windows (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-aarch64-b635.117.tar.gz`
@@ -301,10 +362,13 @@ Download the matching JBR-with-JCEF archive for `v1.0.1.150-b21` from JetBrains'
 - **Linux (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-linux-aarch64-b635.117.tar.gz`
 
 ### Expected Extracted Layout
-Point `installDir` to the root folder containing the native binaries:
+Point `installDir` to the outer extracted root folder containing the native binaries:
 - **Windows:** `bin/jcef.dll` and `bin/libcef.dll` (or directly in the folder root)
-- **macOS:** `Contents/` (with `Contents/Frameworks/Chromium Embedded Framework.framework` and `Contents/Home/lib` — or `Frameworks/Chromium Embedded Framework.framework` directly)
+- **macOS:** Keep the extracted outer `Contents/` bundle intact (`Contents/Frameworks/Chromium Embedded Framework.framework`, `Contents/Home/lib`, and `Contents/_CodeSignature`). Starting in `v2.0.0.150-b26`, Kromium resolves `Contents/` bundle roots automatically while also remaining backward-compatible with pre-flattened `Frameworks/` + `Home/lib/` directories.
 - **Linux:** `lib/libcef.so` and `lib/libjcef.so` (or directly in the folder root)
+
+> [!INFO]
+> **Preserve Contents/_CodeSignature on Apple Silicon macOS:** Do not strip or flatten the outer Contents/ directory when packaging macOS JBR archives for Apple Silicon (arm64). Preserving Contents/_CodeSignature ensures macOS Gatekeeper and Apple Silicon code-signature verification succeed without triggering redundant startup re-downloads.
 
 ## 2. Configure Offline Mode (Manual Source)
 
@@ -371,8 +435,8 @@ For corporate networks or regional mirrors where direct downloads from JetBrains
 val downloadConfig = KromiumEngineDownloadConfig.builder()
     .source(
         KromiumEngineDownloadSource.directUrl(
-            bundleUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz",
-            checksumUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz.checksum"
+            bundleUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-aarch64-b635.117.tar.gz",
+            checksumUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-aarch64-b635.117.tar.gz.checksum"
         )
     )
     .build()
@@ -1325,11 +1389,34 @@ The sample applications contain dedicated feature files that developers can dire
 
 # Troubleshooting & FAQ
 
-> Solutions for JVM module access errors, GPU rasterization failures, VM/Docker environments, and platform-specific native dependencies.
+> Solutions for JDK 21 baseline requirements, macOS bundle layouts, JVM module access errors, GPU rasterization failures, and Linux native dependencies.
 
 - **Category:** Getting Started
-- **Read Time:** 7 min
-- **Last Updated:** 2026-10-01
+- **Read Time:** 8 min
+- **Last Updated:** 2026-12-29
+
+## JDK 21+ Requirement (UnsupportedClassVersionError: class file version 65.0)
+
+Starting with `v2.0.0.150-b26`, Kromium targets **JDK 21 LTS** (Java class file version `65.0`). Running a `2.x` artifact on Java 17 will throw `java.lang.UnsupportedClassVersionError`.
+
+Configure your Gradle project to use a JDK 21+ toolchain, or pin to `1.0.1.150-b21` if your application must remain on JDK 17:
+
+```kotlin
+// build.gradle.kts (Recommended: upgrade to JDK 21 LTS)
+kotlin {
+    jvmToolchain(21)
+}
+
+// Legacy JDK 17 fallback:
+// implementation("org.daviante.kromium:kromium-api:1.0.1.150-b21")
+```
+
+## macOS JBR Contents/ Bundle Structure & Host jawt Loading
+
+Official JetBrains CDN macOS archives (`jbr_jcef-*-osx-*.tar.gz`) extract with an outer `Contents/` directory (`Contents/Frameworks/`, `Contents/Home/lib/`, and `Contents/_CodeSignature/`).
+
+- **Keep `Contents/` intact on Apple Silicon:** Do not strip or flatten `Contents/` when packaging offline macOS runtimes—removing `Contents/_CodeSignature` invalidates Apple Silicon code-signature verification.
+- **Automatic Bundle & `jawt` Resolution:** Kromium `v2.0.0.150-b26+` automatically resolves both standard `installDir/Contents/{Frameworks,Home}` bundles and legacy pre-flattened layouts without redundant startup re-downloads, and loads `jawt` from the running **host JVM** (`System.loadLibrary("jawt")`) first so a JDK 21 host process never conflicts with JBR 25's bundled `libjawt.dylib`.
 
 ## Java 9+ JVM Module Access (--add-opens)
 
@@ -2154,7 +2241,26 @@ data class KromiumEngineInfo(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.core`
+- **Category:** Core Architecture
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Provides information about the installed Kromium Engine.
+
+## Constructors
+
+```kotlin
+KromiumEngineInfo(installDir: File, isInstalled: Boolean, engineVersion: String, browserVersion: String, providerMetadata: Map<String, String> = emptyMap())
+```
+
+Constructs engine metadata instance.
+
+- `installDir: File` — Directory where the Kromium engine binaries are installed.
+- `isInstalled: Boolean` — Whether the engine is currently installed.
+- `engineVersion: String` — Version string of the engine.
+- `browserVersion: String` — Version string of the underlying browser.
+- `providerMetadata: Map<String, String>` — Additional metadata provided by the engine provider.
 
 ## Properties
 
@@ -2177,7 +2283,12 @@ interface KromiumEngineProvider
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.core`
+- **Category:** Core Architecture
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Service Provider Interface (SPI) for instantiating the Kromium engine.
 
 ## Methods
 
@@ -2189,6 +2300,8 @@ fun createEngine(config: KromiumConfig): KromiumEngine
 
 Creates and initializes a new KromiumEngine instance based on the provided configuration.
 
+- **Param** `config: KromiumConfig` — The master configuration for the engine.
+- **Returns:** `KromiumEngine`
 
 
 ---
@@ -2201,7 +2314,12 @@ package org.daviante.kromium.api.core
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.core`
+- **Category:** Core Architecture
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Extension functions for streamlined creation of headless browser instances on KromiumEngine and KromiumClient.
 
 ## Methods
 
@@ -2213,6 +2331,10 @@ fun KromiumEngine.createHeadlessBrowser(url: String = "about:blank", width: Int 
 
 Creates a new zero-dependency headless KromiumBrowser instance within a new isolated client session.
 
+- **Param** `url: String` (default: `"about:blank"`) — The initial URL to load.
+- **Param** `width: Int` (default: `1280`) — The initial width of the headless viewport.
+- **Param** `height: Int` (default: `800`) — The initial height of the headless viewport.
+- **Returns:** `KromiumBrowser`
 
 ### `createHeadlessBrowser()`
 
@@ -2222,6 +2344,10 @@ fun KromiumClient.createHeadlessBrowser(url: String = "about:blank", width: Int 
 
 Creates a new zero-dependency headless KromiumBrowser instance on this client.
 
+- **Param** `url: String` (default: `"about:blank"`) — The initial URL to load.
+- **Param** `width: Int` (default: `1280`) — The initial width of the headless viewport.
+- **Param** `height: Int` (default: `800`) — The initial height of the headless viewport.
+- **Returns:** `KromiumBrowser`
 
 
 ---
@@ -2282,7 +2408,7 @@ Returns a new builder for KromiumConfig initialized with default values.
 
 | Exception | When Thrown |
 | :--- | :--- |
-| **`KromiumException.InvalidConfig`** |  |
+| **`KromiumException.InvalidConfig`** | When remoteDebuggingPort is not in 0..65535 or cachePath contains path traversal sequence ('..'). |
 
 ## Code Examples
 
@@ -2930,6 +3056,10 @@ suspend fun loadUrl(url: String, waitUntil: NavigationStage = NavigationStage.LO
 
 Loads a specific URL in the browser and suspends until the navigation reaches the requested stage.
 
+- **Param** `url: String` — The URL to load.
+- **Param** `waitUntil: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await (default: LOADED).
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `Boolean`
 
 ### `loadUrl()`
 
@@ -2939,6 +3069,8 @@ fun loadUrl(url: String)
 
 Loads a specific URL in the browser without suspending.
 
+- **Param** `url: String` — The URL to load.
+- **Returns:** `Unit`
 
 ### `loadUrlAsync()`
 
@@ -2948,6 +3080,10 @@ fun loadUrlAsync(url: String, waitUntil: NavigationStage = NavigationStage.LOADE
 
 Loads a specific URL and returns a CompletableFuture that completes when the requested stage is reached.
 
+- **Param** `url: String` — The URL to load.
+- **Param** `waitUntil: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await (default: LOADED).
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForNavigation()`
 
@@ -2957,6 +3093,9 @@ suspend fun waitForNavigation(stage: NavigationStage = NavigationStage.LOADED, t
 
 Waits for the page navigation lifecycle to reach the specified stage.
 
+- **Param** `stage: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForNavigationAsync()`
 
@@ -2966,6 +3105,9 @@ fun waitForNavigationAsync(stage: NavigationStage = NavigationStage.LOADED, time
 
 Waits for the page navigation lifecycle to reach the specified stage and returns a CompletableFuture.
 
+- **Param** `stage: NavigationStage` (default: `NavigationStage.LOADED`) — The lifecycle stage to await.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Maximum time to wait in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForNetworkIdle()`
 
@@ -2975,6 +3117,10 @@ suspend fun waitForNetworkIdle(idleTimeMs: Long = 500L, maxTimeoutMs: Long = 10_
 
 Waits until there are no active in-flight network requests for a specific duration.
 
+- **Param** `idleTimeMs: Long` (default: `500L`) — The continuous duration (in ms) that network requests must be at zero.
+- **Param** `maxTimeoutMs: Long` (default: `10000L`) — Maximum time to wait before giving up.
+- **Param** `pollIntervalMs: Long` (default: `50L`) — The frequency to check the network state (in ms).
+- **Returns:** `Boolean`
 
 ### `waitForNetworkIdleAsync()`
 
@@ -2984,6 +3130,10 @@ fun waitForNetworkIdleAsync(idleTimeMs: Long = 500L, maxTimeoutMs: Long = 10_000
 
 Waits until there are no active in-flight network requests and returns a CompletableFuture.
 
+- **Param** `idleTimeMs: Long` (default: `500L`) — The continuous duration (in ms) that network requests must be at zero.
+- **Param** `maxTimeoutMs: Long` (default: `10000L`) — Maximum time to wait before giving up.
+- **Param** `pollIntervalMs: Long` (default: `50L`) — The frequency to check the network state (in ms).
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `loadHtml()`
 
@@ -2993,6 +3143,9 @@ fun loadHtml(html: String, url: String = "http://kromium.local/")
 
 Loads raw HTML content directly into the browser.
 
+- **Param** `html: String` — The raw HTML string.
+- **Param** `url: String` (default: `"http://kromium.local/"`) — A dummy URL to use as the origin/base (default is "http://kromium.local/").
+- **Returns:** `Unit`
 
 ### `goBack()`
 
@@ -3002,6 +3155,7 @@ fun goBack()
 
 Navigates backwards in the history, if possible.
 
+- **Returns:** `Unit`
 
 ### `goForward()`
 
@@ -3011,6 +3165,7 @@ fun goForward()
 
 Navigates forwards in the history, if possible.
 
+- **Returns:** `Unit`
 
 ### `canGoBack()`
 
@@ -3020,6 +3175,7 @@ fun canGoBack(): Boolean
 
 Returns true if the browser can navigate backwards.
 
+- **Returns:** `Boolean`
 
 ### `canGoForward()`
 
@@ -3029,6 +3185,7 @@ fun canGoForward(): Boolean
 
 Returns true if the browser can navigate forwards.
 
+- **Returns:** `Boolean`
 
 ### `reload()`
 
@@ -3038,6 +3195,8 @@ fun reload(ignoreCache: Boolean = false)
 
 Reloads the current page.
 
+- **Param** `ignoreCache: Boolean` (default: `false`) — Whether to bypass the cache when reloading.
+- **Returns:** `Unit`
 
 ### `stopLoad()`
 
@@ -3047,6 +3206,7 @@ fun stopLoad()
 
 Stops any pending or current load operation.
 
+- **Returns:** `Unit`
 
 
 ---
@@ -3065,7 +3225,26 @@ data class KromiumNavigationState(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.navigation`
+- **Category:** Navigation & Lifecycle
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents the current navigation and loading state of the browser.
+
+## Constructors
+
+```kotlin
+KromiumNavigationState(isLoading: Boolean = false, canGoBack: Boolean = false, canGoForward: Boolean = false, url: String = "", title: String = "")
+```
+
+Constructs navigation state snapshot.
+
+- `isLoading: Boolean` (default: `false`) — Whether the browser is currently loading a resource.
+- `canGoBack: Boolean` (default: `false`) — Whether backward navigation is available in session history.
+- `canGoForward: Boolean` (default: `false`) — Whether forward navigation is available in session history.
+- `url: String` (default: `""`) — The currently loaded URL.
+- `title: String` (default: `""`) — The title of the currently loaded page.
 
 ## Properties
 
@@ -3088,7 +3267,20 @@ enum class NavigationStage
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.navigation`
+- **Category:** Navigation & Lifecycle
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Defines the navigation lifecycle stage to await during page navigation.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`STARTED`** | `NavigationStage.STARTED` | Main frame navigation has started. |
+| **`LOADED`** | `NavigationStage.LOADED` | Main frame document and static assets have finished loading. |
+| **`NETWORK_IDLE`** | `NavigationStage.NETWORK_IDLE` | Main frame has finished loading and active in-flight network requests have settled to zero for at least a specific idle duration. |
 
 
 ---
@@ -3105,7 +3297,24 @@ data class KromiumLoadError(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.navigation`
+- **Category:** Navigation & Lifecycle
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents a failure that occurred during page navigation or loading.
+
+## Constructors
+
+```kotlin
+KromiumLoadError(errorCode: Int, errorText: String, failedUrl: String)
+```
+
+Constructs a load error descriptor.
+
+- `errorCode: Int` — Numeric error code indicating the cause of the failure.
+- `errorText: String` — Human-readable description of the error.
+- `failedUrl: String` — The URL that failed to load.
 
 ## Properties
 
@@ -3126,7 +3335,12 @@ fun interface KromiumLoadErrorListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.navigation`
+- **Category:** Navigation & Lifecycle
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Listener invoked when a page load error occurs.
 
 ## Methods
 
@@ -3138,6 +3352,8 @@ fun onLoadError(error: KromiumLoadError)
 
 Callback triggered when a navigation or page load failure occurs.
 
+- **Param** `error: KromiumLoadError` — The load error details.
+- **Returns:** `Unit`
 
 
 ---
@@ -3150,7 +3366,12 @@ interface KromiumView
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for rendering, zooming, and visual operations.
 
 ## Properties
 
@@ -3172,6 +3393,8 @@ fun setZoom(level: Double)
 
 Sets the zoom level for this browser.
 
+- **Param** `level: Double` — Zoom level value.
+- **Returns:** `Unit`
 
 ### `getZoom()`
 
@@ -3181,6 +3404,7 @@ fun getZoom(): Double
 
 Gets the current zoom level.
 
+- **Returns:** `Double`
 
 ### `takeScreenshot()`
 
@@ -3190,6 +3414,7 @@ fun takeScreenshot(): BufferedImage?
 
 Captures a screenshot of the current page rendering synchronously.
 
+- **Returns:** `BufferedImage?`
 
 ### `takeScreenshotAsync()`
 
@@ -3199,6 +3424,7 @@ fun takeScreenshotAsync(): CompletableFuture<BufferedImage?>
 
 Asynchronously captures a screenshot of the current page using native capabilities.
 
+- **Returns:** `CompletableFuture<BufferedImage?>`
 
 ### `setAntialiasing()`
 
@@ -3208,6 +3434,8 @@ fun setAntialiasing(enabled: Boolean)
 
 Toggles graphics antialiasing on the underlying rendering component.
 
+- **Param** `enabled: Boolean` — Whether antialiasing is enabled.
+- **Returns:** `Unit`
 
 ### `setInterpolation()`
 
@@ -3217,6 +3445,8 @@ fun setInterpolation(quality: String)
 
 Sets the rendering interpolation quality.
 
+- **Param** `quality: String` — Interpolation quality ('high', 'low', 'bilinear', 'bicubic', 'nearest_neighbor').
+- **Returns:** `Unit`
 
 ### `resetScaleFactorToAuto()`
 
@@ -3226,6 +3456,7 @@ fun resetScaleFactorToAuto()
 
 Resets the UI scaling factor to automatically match system DPI.
 
+- **Returns:** `Unit`
 
 ### `print()`
 
@@ -3235,6 +3466,7 @@ fun print()
 
 Triggers the operating system's native interactive print dialog for the current page.
 
+- **Returns:** `Unit`
 
 ### `printToPdf()`
 
@@ -3244,6 +3476,8 @@ fun printToPdf(path: String): CompletableFuture<Boolean>
 
 Generates a PDF of the current page and saves it to the specified path using default settings.
 
+- **Param** `path: String` — File path to save the PDF.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `printToPdf()`
 
@@ -3253,6 +3487,9 @@ fun printToPdf(path: String, settings: KromiumPdfSettings): CompletableFuture<Bo
 
 Generates a vector PDF of the current page and saves it with custom settings.
 
+- **Param** `path: String` — File path to save the PDF.
+- **Param** `settings: KromiumPdfSettings` — Detailed PDF formatting settings.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `sendKeyEvent()`
 
@@ -3262,6 +3499,8 @@ fun sendKeyEvent(event: KromiumKeyEvent)
 
 Dispatches a standardized cross-platform keyboard event into the browser viewport.
 
+- **Param** `event: KromiumKeyEvent` — The unified keyboard event to dispatch.
+- **Returns:** `Unit`
 
 ### `setFocus()`
 
@@ -3271,6 +3510,8 @@ fun setFocus(focused: Boolean = true)
 
 Explicitly notifies the underlying browser rendering engine whether this view has active focus.
 
+- **Param** `focused: Boolean` (default: `true`) — True if browser host should receive focus.
+- **Returns:** `Unit`
 
 ### `resize()`
 
@@ -3280,6 +3521,9 @@ fun resize(width: Int, height: Int)
 
 Resizes the underlying browser rendering surface to the specified dimensions.
 
+- **Param** `width: Int` — Width in pixels.
+- **Param** `height: Int` — Height in pixels.
+- **Returns:** `Unit`
 
 
 ---
@@ -3292,7 +3536,36 @@ enum class KromiumUiFramework
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+UI framework targets supported by Kromium for hosting OSR surfaces.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`SWING`** | `KromiumUiFramework.SWING` | Standard Java Swing toolkit. Hosts OSR output in a native javax.swing.JPanel. |
+| **`AWT`** | `KromiumUiFramework.AWT` | Pure Java AWT toolkit. Hosts OSR output in a native java.awt.Canvas. |
+| **`SWT`** | `KromiumUiFramework.SWT` | Eclipse SWT toolkit. Hosts OSR output in a native org.eclipse.swt.widgets.Canvas. |
+| **`JAVAFX`** | `KromiumUiFramework.JAVAFX` | JavaFX toolkit. Hosts OSR output in a native JavaFX Canvas/Region. |
+| **`COMPOSE`** | `KromiumUiFramework.COMPOSE` | Jetpack Compose Desktop toolkit. |
+| **`HEADLESS`** | `KromiumUiFramework.HEADLESS` | Off-screen headless rendering without a UI window hierarchy. |
+
+## Methods
+
+### `fromString()` *(companion)*
+
+```kotlin
+fun fromString(name: String?): KromiumUiFramework
+```
+
+Resolves a framework enum by name (case-insensitive).
+
+- **Param** `name: String?` — UI framework name.
+- **Returns:** `KromiumUiFramework`
 
 
 ---
@@ -3305,7 +3578,12 @@ interface KromiumRenderSurface
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents an opaque rendering surface provided by native engine, following the Adapter pattern to keep the core API agnostic of UI toolkits.
 
 ## Methods
 
@@ -3317,6 +3595,8 @@ fun <T : Any> unwrap(clazz: KClass<T>): T?
 
 Attempts to unwrap this generic surface into a platform-specific UI component (e.g. java.awt.Component for Swing/Compose Desktop).
 
+- **Param** `clazz: KClass<T>` — The Kotlin class type of the expected native component.
+- **Returns:** `T?`
 
 
 ---
@@ -3329,7 +3609,12 @@ interface KromiumMenuBuilder
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Declarative builder for configuring browser right-click context menus.
 
 ## Properties
 
@@ -3348,6 +3633,7 @@ fun clear(): KromiumMenuBuilder
 
 Clears all existing default menu items from the context menu.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `clearDefaults()`
 
@@ -3357,6 +3643,7 @@ fun clearDefaults(): KromiumMenuBuilder
 
 Clears all existing default menu items (alias for Java / fluent style).
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `removeDefault()`
 
@@ -3366,6 +3653,7 @@ fun removeDefault(menuId: Int): KromiumMenuBuilder
 
 Removes a specific menu item by its integer command ID.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addItem()`
 
@@ -3375,6 +3663,7 @@ fun addItem(label: String, enabled: Boolean = true, action: (KromiumContextMenuC
 
 Adds a standard clickable context menu item with an action callback.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `item()`
 
@@ -3384,6 +3673,7 @@ fun item(label: String, enabled: Boolean = true, action: (KromiumContextMenuCont
 
 Kotlin DSL alias for addItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addCheckItem()`
 
@@ -3393,6 +3683,7 @@ fun addCheckItem(label: String, checked: Boolean, enabled: Boolean = true, onTog
 
 Adds a checkable (checkbox) menu item.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `checkItem()`
 
@@ -3402,6 +3693,7 @@ fun checkItem(label: String, checked: Boolean, enabled: Boolean = true, onToggle
 
 Kotlin DSL alias for addCheckItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addRadioItem()`
 
@@ -3411,6 +3703,7 @@ fun addRadioItem(label: String, checked: Boolean, groupId: Int, enabled: Boolean
 
 Adds a radio menu item belonging to a mutual-exclusion group.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `radioItem()`
 
@@ -3420,6 +3713,7 @@ fun radioItem(label: String, checked: Boolean, groupId: Int, enabled: Boolean = 
 
 Kotlin DSL alias for addRadioItem.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addSeparator()`
 
@@ -3429,6 +3723,7 @@ fun addSeparator(): KromiumMenuBuilder
 
 Adds a visual separator line between menu items.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `separator()`
 
@@ -3438,6 +3733,7 @@ fun separator(): KromiumMenuBuilder
 
 Kotlin DSL alias for addSeparator.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `addSubMenu()`
 
@@ -3447,6 +3743,7 @@ fun addSubMenu(label: String, block: (KromiumMenuBuilder) -> Unit): KromiumMenuB
 
 Adds a nested submenu with its own child builder.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `subMenu()`
 
@@ -3456,6 +3753,7 @@ fun subMenu(label: String, block: KromiumMenuBuilder.() -> Unit): KromiumMenuBui
 
 Kotlin DSL alias for addSubMenu.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `back()`
 
@@ -3465,6 +3763,7 @@ fun back(label: String = "Back"): KromiumMenuBuilder
 
 Adds the native Back command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `forward()`
 
@@ -3474,6 +3773,7 @@ fun forward(label: String = "Forward"): KromiumMenuBuilder
 
 Adds the native Forward command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `reload()`
 
@@ -3483,6 +3783,7 @@ fun reload(label: String = "Reload"): KromiumMenuBuilder
 
 Adds the native Reload command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `print()`
 
@@ -3492,6 +3793,7 @@ fun print(label: String = "Print..."): KromiumMenuBuilder
 
 Adds the native Print command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `viewSource()`
 
@@ -3501,6 +3803,7 @@ fun viewSource(label: String = "View Page Source"): KromiumMenuBuilder
 
 Adds the native View Page Source command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copy()`
 
@@ -3510,6 +3813,7 @@ fun copy(label: String = "Copy"): KromiumMenuBuilder
 
 Adds the native Copy command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `cut()`
 
@@ -3519,6 +3823,7 @@ fun cut(label: String = "Cut"): KromiumMenuBuilder
 
 Adds the native Cut command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `paste()`
 
@@ -3528,6 +3833,7 @@ fun paste(label: String = "Paste"): KromiumMenuBuilder
 
 Adds the native Paste command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `selectAll()`
 
@@ -3537,6 +3843,7 @@ fun selectAll(label: String = "Select All"): KromiumMenuBuilder
 
 Adds the native Select All command.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `inspectElement()`
 
@@ -3546,6 +3853,7 @@ fun inspectElement(label: String = "Inspect Element"): KromiumMenuBuilder
 
 Turnkey action: Opens DevTools targeting clicked element coordinates.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copyLink()`
 
@@ -3555,6 +3863,7 @@ fun copyLink(label: String = "Copy Link Address"): KromiumMenuBuilder
 
 Turnkey action: Copies target link URL to clipboard if on hyperlink.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `saveImageAs()`
 
@@ -3564,6 +3873,7 @@ fun saveImageAs(label: String = "Save Image As..."): KromiumMenuBuilder
 
 Turnkey action: Triggers download for image/media under cursor.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `copyImageUrl()`
 
@@ -3573,6 +3883,7 @@ fun copyImageUrl(label: String = "Copy Image Address"): KromiumMenuBuilder
 
 Turnkey action: Copies media/image source URL to clipboard.
 
+- **Returns:** `KromiumMenuBuilder`
 
 ### `searchWeb()`
 
@@ -3582,6 +3893,7 @@ fun searchWeb(labelFormat: String = "Search Google for \"%s\"", engineUrl: Strin
 
 Turnkey action: Searches web for selected text.
 
+- **Returns:** `KromiumMenuBuilder`
 
 
 ---
@@ -3594,7 +3906,12 @@ fun interface KromiumContextMenuListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface for intercepting, suppressing, or customizing right-click context menus.
 
 ## Methods
 
@@ -3606,6 +3923,50 @@ fun onBuildContextMenu(builder: KromiumMenuBuilder, context: KromiumContextMenuC
 
 Called when a context menu is about to be displayed.
 
+- **Param** `builder: KromiumMenuBuilder` — Declarative builder for adding, removing, or customizing menu items.
+- **Param** `context: KromiumContextMenuContext` — Click coordinates, target URLs, selected text, and helper actions.
+- **Returns:** `Unit`
+
+### `disabled()` *(companion)*
+
+```kotlin
+fun disabled(): KromiumContextMenuListener
+```
+
+Suppresses context menus entirely by clearing all items.
+
+- **Returns:** `KromiumContextMenuListener`
+
+### `defaultMenu()` *(companion)*
+
+```kotlin
+fun defaultMenu(): KromiumContextMenuListener
+```
+
+Preserves default native context menu items without modifications.
+
+- **Returns:** `KromiumContextMenuListener`
+
+### `devToolsOnly()` *(companion)*
+
+```kotlin
+fun devToolsOnly(): KromiumContextMenuListener
+```
+
+Replaces default menus with a minimal developer menu containing only 'Inspect Element'.
+
+- **Returns:** `KromiumContextMenuListener`
+
+### `minimalEditing()` *(companion)*
+
+```kotlin
+fun minimalEditing(includeInspectElement: Boolean = false): KromiumContextMenuListener
+```
+
+Turnkey menu tailored for clean desktop applications with copy, paste, select all, and optional inspect element.
+
+- **Param** `includeInspectElement: Boolean` (default: `false`) — Whether to include inspect element option.
+- **Returns:** `KromiumContextMenuListener`
 
 
 ---
@@ -3621,7 +3982,23 @@ class KromiumContextMenuContext(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Context passed to context menu action callbacks when an item is triggered by the user.
+
+## Constructors
+
+```kotlin
+KromiumContextMenuContext(browser: KromiumBrowser?, params: KromiumContextMenuParams)
+```
+
+Constructs a context menu invocation context.
+
+- `browser: KromiumBrowser?` — High-level KromiumBrowser instance, if resolved.
+- `params: KromiumContextMenuParams` — Contextual parameters of the right-click event.
 
 ## Properties
 
@@ -3640,6 +4017,8 @@ fun copyToClipboard(text: String)
 
 Copies the given text to the system clipboard.
 
+- **Param** `text: String` — Text to copy.
+- **Returns:** `Unit`
 
 ### `inspectElement()`
 
@@ -3649,6 +4028,7 @@ fun inspectElement()
 
 Opens Chromium DevTools targeting the clicked element coordinates.
 
+- **Returns:** `Unit`
 
 ### `startDownload()`
 
@@ -3658,6 +4038,8 @@ fun startDownload(url: String)
 
 Initiates a download for the given URL using Chromium's download pipeline.
 
+- **Param** `url: String` — URL to download.
+- **Returns:** `Unit`
 
 ### `searchWeb()`
 
@@ -3667,6 +4049,10 @@ fun searchWeb(query: String = params.selectionText ?: "", engineUrl: String = "h
 
 Performs a web search using the provided query and template.
 
+- **Param** `query: String` (default: `params.selectionText ?: ""`) — The search query.
+- **Param** `engineUrl: String` (default: `"https://www.google.com/search?q=%s"`) — Search URL template with '%s' placeholder.
+- **Param** `openInSystemBrowser: Boolean` (default: `true`) — Whether to open in system browser or embedded browser.
+- **Returns:** `Unit`
 
 
 ---
@@ -3692,7 +4078,33 @@ data class KromiumContextMenuParams(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Encapsulates the contextual parameters of the user's right-click or context menu gesture.
+
+## Constructors
+
+```kotlin
+KromiumContextMenuParams(x: Int, y: Int, linkUrl: String? = null, unfilteredLinkUrl: String? = null, sourceUrl: String? = null, hasImage: Boolean = false, pageUrl: String? = null, frameUrl: String? = null, selectionText: String? = null, misspelledWord: String? = null, isEditable: Boolean = false, isSpellCheckEnabled: Boolean = false)
+```
+
+Constructs a context menu parameters instance.
+
+- `x: Int` — Horizontal coordinate relative to browser viewport.
+- `y: Int` — Vertical coordinate relative to browser viewport.
+- `linkUrl: String?` (default: `null`) — Target URL if right-click occurred on a hyperlink.
+- `unfilteredLinkUrl: String?` (default: `null`) — Unfiltered target URL if on a hyperlink.
+- `sourceUrl: String?` (default: `null`) — Source URL if right-click occurred on media.
+- `hasImage: Boolean` (default: `false`) — True if clicked element has image contents.
+- `pageUrl: String?` (default: `null`) — URL of the top-level page.
+- `frameUrl: String?` (default: `null`) — URL of the specific subframe.
+- `selectionText: String?` (default: `null`) — Any text currently highlighted/selected.
+- `misspelledWord: String?` (default: `null`) — Misspelled word under cursor if spellcheck active.
+- `isEditable: Boolean` (default: `false`) — True if triggered inside an editable field.
+- `isSpellCheckEnabled: Boolean` (default: `false`) — True if spell checking is enabled.
 
 ## Properties
 
@@ -3721,6 +4133,7 @@ fun hasSelection(): Boolean
 
 True if text is currently highlighted or selected.
 
+- **Returns:** `Boolean`
 
 ### `isLink()`
 
@@ -3730,6 +4143,7 @@ fun isLink(): Boolean
 
 True if the click was on a hyperlink.
 
+- **Returns:** `Boolean`
 
 ### `hasMedia()`
 
@@ -3739,6 +4153,7 @@ fun hasMedia(): Boolean
 
 True if the click was on media or an image element.
 
+- **Returns:** `Boolean`
 
 
 ---
@@ -3758,7 +4173,12 @@ class KromiumJsDialog(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Encapsulates a JavaScript alert, confirm, or prompt dialog with thread-safe continuation.
 
 ## Properties
 
@@ -3780,6 +4200,8 @@ fun confirm(promptResult: String = defaultPromptText)
 
 Confirms or accepts the dialog. For prompts, passes promptResult back to the JavaScript engine.
 
+- **Param** `promptResult: String` (default: `defaultPromptText`) — Prompt input response value.
+- **Returns:** `Unit`
 
 ### `cancel()`
 
@@ -3789,6 +4211,7 @@ fun cancel()
 
 Cancels or dismisses the dialog.
 
+- **Returns:** `Unit`
 
 
 ---
@@ -3801,7 +4224,20 @@ enum class KromiumJsDialogType
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Types of JavaScript dialogs emitted by web pages.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`ALERT`** | `KromiumJsDialogType.ALERT` | JavaScript alert() dialog. |
+| **`CONFIRM`** | `KromiumJsDialogType.CONFIRM` | JavaScript confirm() dialog. |
+| **`PROMPT`** | `KromiumJsDialogType.PROMPT` | JavaScript prompt() dialog. |
 
 
 ---
@@ -3814,7 +4250,12 @@ fun interface KromiumJsDialogListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Listener for handling JavaScript dialogs (alert, confirm, prompt).
 
 ## Methods
 
@@ -3826,6 +4267,8 @@ fun onDialog(dialog: KromiumJsDialog): Boolean
 
 Called when a webpage triggers an alert, confirm, or prompt dialog.
 
+- **Param** `dialog: KromiumJsDialog` — Encapsulation of the dialog request with confirm/cancel actions.
+- **Returns:** `Boolean`
 
 
 ---
@@ -3838,7 +4281,12 @@ fun interface KromiumPopupListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Listener for intercepting popup window creation events.
 
 ## Methods
 
@@ -3850,6 +4298,8 @@ fun onBeforePopup(targetUrl: String): Boolean
 
 Called before a popup window is opened. Returns true to cancel/block the popup, or false to allow the popup to open.
 
+- **Param** `targetUrl: String` — The destination URL of the popup window.
+- **Returns:** `Boolean`
 
 
 ---
@@ -3867,7 +4317,25 @@ data class KromiumKeyEvent(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Framework-independent model representing a keyboard event in Kromium.
+
+## Constructors
+
+```kotlin
+KromiumKeyEvent(type: KromiumKeyEventType, keyCode: Int = 0, keyChar: Char = CHAR_UNDEFINED, modifiers: Int = 0)
+```
+
+Constructs a keyboard event model.
+
+- `type: KromiumKeyEventType` — Whether this is a key down, character typed, or key up.
+- `keyCode: Int` (default: `0`) — Standard virtual key code.
+- `keyChar: Char` (default: `CHAR_UNDEFINED`) — Character value for printable input.
+- `modifiers: Int` (default: `0`) — Bitmask of active modifier keys.
 
 ## Properties
 
@@ -3882,6 +4350,12 @@ data class KromiumKeyEvent(
 | **`isAltDown`** | `Boolean` | True if Alt key is depressed. |
 | **`isMetaDown`** | `Boolean` | True if Meta/Windows/Command key is depressed. |
 | **`isAltGraphDown`** | `Boolean` | True if AltGraph key is depressed. |
+| `CHAR_UNDEFINED` *(companion)* | `Char` | Undefined character constant ('\uFFFF'). |
+| `SHIFT_MASK` *(companion)* | `Int` | Shift key modifier bitmask. |
+| `CTRL_MASK` *(companion)* | `Int` | Control key modifier bitmask. |
+| `ALT_MASK` *(companion)* | `Int` | Alt key modifier bitmask. |
+| `META_MASK` *(companion)* | `Int` | Meta key modifier bitmask. |
+| `ALT_GRAPH_MASK` *(companion)* | `Int` | AltGraph key modifier bitmask. |
 
 
 ---
@@ -3894,7 +4368,20 @@ enum class KromiumKeyEventType
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Standard event types for keyboard input across all UI toolkits.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`PRESSED`** | `KromiumKeyEventType.PRESSED` | Key press event (KeyDown). |
+| **`TYPED`** | `KromiumKeyEventType.TYPED` | Character typed event (KeyChar). |
+| **`RELEASED`** | `KromiumKeyEventType.RELEASED` | Key release event (KeyUp). |
 
 
 ---
@@ -3907,7 +4394,12 @@ object KromiumKeyCodes
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.ui`
+- **Category:** UI & Rendering
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Standard Virtual Key Codes matching universal USB HID / Windows / AWT VK specifications.
 
 ## Properties
 
@@ -3939,7 +4431,12 @@ interface KromiumAutomation
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.automation`
+- **Category:** Automation & DOM
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for DOM automation and browser interaction testing. Provides Playwright-style methods for automating interactions with the loaded page.
 
 ## Methods
 
@@ -3951,6 +4448,7 @@ fun emulateDesktopEnvironment()
 
 Injects JavaScript into the active page to normalize the headless environment and emulate a standard interactive desktop session.
 
+- **Returns:** `Unit`
 
 ### `simulateClick()`
 
@@ -3960,6 +4458,9 @@ fun simulateClick(x: Int, y: Int)
 
 Simulates a click event at the specified viewport coordinates.
 
+- **Param** `x: Int` — Horizontal pixel coordinate.
+- **Param** `y: Int` — Vertical pixel coordinate.
+- **Returns:** `Unit`
 
 ### `waitForSelector()`
 
@@ -3969,6 +4470,9 @@ suspend fun waitForSelector(selector: String, timeoutMs: Long = 10_000L): Boolea
 
 Suspends until an element matching the CSS selector is attached to the DOM.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForSelectorAsync()`
 
@@ -3978,6 +4482,9 @@ fun waitForSelectorAsync(selector: String, timeoutMs: Long = 10_000L): Completab
 
 Asynchronously awaits an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `waitForUrl()`
 
@@ -3987,6 +4494,10 @@ suspend fun waitForUrl(pattern: String, isRegex: Boolean = false, timeoutMs: Lon
 
 Suspends until current URL matches target pattern.
 
+- **Param** `pattern: String` — URL substring or regex pattern.
+- **Param** `isRegex: Boolean` (default: `false`) — Whether pattern is regex.
+- **Param** `timeoutMs: Long` (default: `15000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `waitForUrlAsync()`
 
@@ -3996,6 +4507,10 @@ fun waitForUrlAsync(pattern: String, isRegex: Boolean = false, timeoutMs: Long =
 
 Asynchronously awaits matching URL.
 
+- **Param** `pattern: String` — URL substring or regex pattern.
+- **Param** `isRegex: Boolean` (default: `false`) — Whether pattern is regex.
+- **Param** `timeoutMs: Long` (default: `15000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `click()`
 
@@ -4005,6 +4520,9 @@ suspend fun click(selector: String, timeoutMs: Long = 10_000L): Boolean
 
 Clicks an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `clickAsync()`
 
@@ -4014,6 +4532,9 @@ fun clickAsync(selector: String, timeoutMs: Long = 10_000L): CompletableFuture<B
 
 Asynchronously clicks an element matching the CSS selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `fill()`
 
@@ -4023,6 +4544,10 @@ suspend fun fill(selector: String, value: String, timeoutMs: Long = 10_000L): Bo
 
 Sets the value of an input element matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `value: String` — Input value to set.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `fillAsync()`
 
@@ -4032,6 +4557,10 @@ fun fillAsync(selector: String, value: String, timeoutMs: Long = 10_000L): Compl
 
 Asynchronously sets the value of an input element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `value: String` — Input value to set.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `type()`
 
@@ -4041,6 +4570,11 @@ suspend fun type(selector: String, text: String, delayMs: Long = 20L, timeoutMs:
 
 Types text into an element character by character with keystroke delay.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `text: String` — Text to type.
+- **Param** `delayMs: Long` (default: `20L`) — Delay between keystrokes in ms.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `typeAsync()`
 
@@ -4050,6 +4584,11 @@ fun typeAsync(selector: String, text: String, delayMs: Long = 20L, timeoutMs: Lo
 
 Asynchronously types text into an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `text: String` — Text to type.
+- **Param** `delayMs: Long` (default: `20L`) — Delay between keystrokes in ms.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `selectOption()`
 
@@ -4059,6 +4598,10 @@ suspend fun selectOption(selector: String, value: String, timeoutMs: Long = 10_0
 
 Selects an option in a dropdown select element.
 
+- **Param** `selector: String` — CSS selector for select element.
+- **Param** `value: String` — Option value to select.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `Boolean`
 
 ### `selectOptionAsync()`
 
@@ -4068,6 +4611,10 @@ fun selectOptionAsync(selector: String, value: String, timeoutMs: Long = 10_000L
 
 Asynchronously selects an option in a dropdown select element.
 
+- **Param** `selector: String` — CSS selector for select element.
+- **Param** `value: String` — Option value to select.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `getTextContent()`
 
@@ -4077,6 +4624,9 @@ suspend fun getTextContent(selector: String, timeoutMs: Long = 10_000L): String?
 
 Retrieves the inner text content of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `String?`
 
 ### `getTextContentAsync()`
 
@@ -4086,6 +4636,9 @@ fun getTextContentAsync(selector: String, timeoutMs: Long = 10_000L): Completabl
 
 Asynchronously retrieves the inner text content of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<String?>`
 
 ### `getAttribute()`
 
@@ -4095,6 +4648,10 @@ suspend fun getAttribute(selector: String, attribute: String, timeoutMs: Long = 
 
 Retrieves an attribute value of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `attribute: String` — Attribute name.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `String?`
 
 ### `getAttributeAsync()`
 
@@ -4104,6 +4661,10 @@ fun getAttributeAsync(selector: String, attribute: String, timeoutMs: Long = 10_
 
 Asynchronously retrieves an attribute value of an element.
 
+- **Param** `selector: String` — CSS selector.
+- **Param** `attribute: String` — Attribute name.
+- **Param** `timeoutMs: Long` (default: `10000L`) — Timeout in milliseconds.
+- **Returns:** `CompletableFuture<String?>`
 
 ### `isVisible()`
 
@@ -4113,6 +4674,8 @@ suspend fun isVisible(selector: String): Boolean
 
 Checks if an element matching selector is visible.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Boolean`
 
 ### `isVisibleAsync()`
 
@@ -4122,6 +4685,8 @@ fun isVisibleAsync(selector: String): CompletableFuture<Boolean>
 
 Asynchronously checks if an element is visible.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `isChecked()`
 
@@ -4131,6 +4696,8 @@ suspend fun isChecked(selector: String): Boolean
 
 Checks if a checkbox or radio button is checked.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Boolean`
 
 ### `isCheckedAsync()`
 
@@ -4140,6 +4707,8 @@ fun isCheckedAsync(selector: String): CompletableFuture<Boolean>
 
 Asynchronously checks if a checkbox or radio button is checked.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `count()`
 
@@ -4149,6 +4718,8 @@ suspend fun count(selector: String): Int
 
 Returns the number of elements matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `Int`
 
 ### `countAsync()`
 
@@ -4158,6 +4729,8 @@ fun countAsync(selector: String): CompletableFuture<Int>
 
 Asynchronously returns the number of elements matching the selector.
 
+- **Param** `selector: String` — CSS selector.
+- **Returns:** `CompletableFuture<Int>`
 
 
 ---
@@ -4170,7 +4743,12 @@ interface KromiumJsBridge
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.automation`
+- **Category:** Automation & DOM
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for JavaScript execution, DOM evaluation, and text extraction.
 
 ## Methods
 
@@ -4182,6 +4760,8 @@ fun executeJavaScript(code: String)
 
 Executes arbitrary JavaScript in the context of the current page.
 
+- **Param** `code: String` — The JavaScript code to execute.
+- **Returns:** `Unit`
 
 ### `evaluateJavaScript()`
 
@@ -4191,6 +4771,11 @@ suspend fun evaluateJavaScript(expression: String, timeoutMs: Long? = null, bind
 
 Executes arbitrary JavaScript asynchronously and returns the stringified response.
 
+- **Param** `expression: String` — JavaScript expression to execute.
+- **Param** `timeoutMs: Long?` (default: `null`) — Maximum evaluation timeout in ms.
+- **Param** `bindingTimeoutMs: Long?` (default: `null`) — Maximum time in ms to poll for the query router function.
+- **Param** `bindingIntervalMs: Long?` (default: `null`) — Polling interval in ms between router binding checks.
+- **Returns:** `String?`
 
 ### `getHtml()`
 
@@ -4200,6 +4785,7 @@ suspend fun getHtml(): String
 
 Convenience function to fetch the complete HTML of the current document (document.documentElement.outerHTML).
 
+- **Returns:** `String`
 
 ### `getHtmlAsync()`
 
@@ -4209,6 +4795,7 @@ fun getHtmlAsync(): CompletableFuture<String>
 
 Asynchronously fetches the complete HTML of the current document.
 
+- **Returns:** `CompletableFuture<String>`
 
 ### `getText()`
 
@@ -4218,6 +4805,7 @@ suspend fun getText(): String
 
 Convenience function to fetch the visible text content of the current document (document.body.innerText).
 
+- **Returns:** `String`
 
 ### `getTextAsync()`
 
@@ -4227,6 +4815,7 @@ fun getTextAsync(): CompletableFuture<String>
 
 Asynchronously fetches the visible text content of the current document.
 
+- **Returns:** `CompletableFuture<String>`
 
 ### `getFaviconUrl()`
 
@@ -4236,6 +4825,7 @@ suspend fun getFaviconUrl(): String?
 
 Attempts to resolve the URL of the page's favicon using DOM inspection.
 
+- **Returns:** `String?`
 
 ### `getFaviconUrlAsync()`
 
@@ -4245,6 +4835,7 @@ fun getFaviconUrlAsync(): CompletableFuture<String?>
 
 Asynchronously resolves the favicon URL.
 
+- **Returns:** `CompletableFuture<String?>`
 
 
 ---
@@ -4257,7 +4848,12 @@ interface KromiumClipboard
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.automation`
+- **Category:** Automation & DOM
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for clipboard and editing operations.
 
 ## Methods
 
@@ -4269,6 +4865,7 @@ fun copy()
 
 Copies the current selection to the clipboard.
 
+- **Returns:** `Unit`
 
 ### `paste()`
 
@@ -4278,6 +4875,7 @@ fun paste()
 
 Pastes the clipboard content into the current focused element.
 
+- **Returns:** `Unit`
 
 ### `cut()`
 
@@ -4287,6 +4885,7 @@ fun cut()
 
 Cuts the current selection to the clipboard.
 
+- **Returns:** `Unit`
 
 ### `selectAll()`
 
@@ -4296,6 +4895,7 @@ fun selectAll()
 
 Selects all text/content in the current focused element.
 
+- **Returns:** `Unit`
 
 ### `undo()`
 
@@ -4305,6 +4905,7 @@ fun undo()
 
 Undoes the last editing action.
 
+- **Returns:** `Unit`
 
 ### `redo()`
 
@@ -4314,6 +4915,7 @@ fun redo()
 
 Redoes the last undone editing action.
 
+- **Returns:** `Unit`
 
 
 ---
@@ -4326,7 +4928,12 @@ interface KromiumSecurity
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for managing browser security rules such as host locking.
 
 ## Properties
 
@@ -4347,7 +4954,64 @@ sealed class SslErrorPolicy
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+SSL error handling policy for clients. Controls how certificate validation errors are handled.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`Strict`** | `SslErrorPolicy.Strict` | Reject all certificate errors (default, recommended for production). |
+| **`AllowDomains`** | `SslErrorPolicy.AllowDomains` | Allow certificate errors only for the specified domains. |
+| **`AllowAll`** | `SslErrorPolicy.AllowAll` | DANGEROUS: Allow ALL certificate errors for ALL domains. Development/testing only. |
+
+## Methods
+
+### `strict()` *(companion)*
+
+```kotlin
+fun strict(): SslErrorPolicy
+```
+
+Returns strict SSL error policy.
+
+- **Returns:** `SslErrorPolicy`
+
+### `allowAll()` *(companion)*
+
+```kotlin
+fun allowAll(): SslErrorPolicy
+```
+
+Returns policy allowing all SSL errors.
+
+- **Returns:** `SslErrorPolicy`
+
+### `allowDomains()` *(companion)*
+
+```kotlin
+fun allowDomains(vararg domains: String): SslErrorPolicy
+```
+
+Returns policy allowing SSL errors for given domains.
+
+- **Param** `domains: vararg String` — Domain names or wildcard patterns to allow.
+- **Returns:** `SslErrorPolicy`
+
+### `allowDomains()` *(companion)*
+
+```kotlin
+fun allowDomains(domains: Set<String>): SslErrorPolicy
+```
+
+Returns policy allowing SSL errors for a set of domains.
+
+- **Param** `domains: Set<String>` — Set of domain names or wildcard patterns to allow.
+- **Returns:** `SslErrorPolicy`
 
 
 ---
@@ -4360,7 +5024,12 @@ interface KromiumAssets
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for managing network asset blocking (e.g. images, media, fonts).
 
 ## Properties
 
@@ -4390,7 +5059,31 @@ data class KromiumAssetFilter(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Pure configuration for blocking or allowlisting network assets.
+
+## Constructors
+
+```kotlin
+KromiumAssetFilter(blockedExtensions: Set<String> = emptySet(), blockedUrlPatterns: Set<String> = emptySet(), blockedResourceTypes: Set<KromiumResourceType> = emptySet(), blockFilter: ((request: KromiumWebResourceRequest) -> Boolean)? = null, allowedExtensions: Set<String> = emptySet(), allowedUrlPatterns: Set<String> = emptySet(), allowedResourceTypes: Set<KromiumResourceType> = emptySet(), allowFilter: ((request: KromiumWebResourceRequest) -> Boolean)? = null, allowMainFrame: Boolean = true, mode: AssetFilterMode = AssetFilterMode.BLOCKLIST)
+```
+
+Constructs an asset filter configuration.
+
+- `blockedExtensions: Set<String>` (default: `emptySet()`) — File extensions to block.
+- `blockedUrlPatterns: Set<String>` (default: `emptySet()`) — Substrings or URL patterns to block.
+- `blockedResourceTypes: Set<KromiumResourceType>` (default: `emptySet()`) — Resource types to block.
+- `blockFilter: ((request: KromiumWebResourceRequest) -> Boolean)?` (default: `null`) — Custom functional predicate to determine if a request should be blocked.
+- `allowedExtensions: Set<String>` (default: `emptySet()`) — File extensions to explicitly allow/whitelist.
+- `allowedUrlPatterns: Set<String>` (default: `emptySet()`) — Substrings or URL patterns to explicitly allow/whitelist.
+- `allowedResourceTypes: Set<KromiumResourceType>` (default: `emptySet()`) — Resource types to explicitly allow/whitelist.
+- `allowFilter: ((request: KromiumWebResourceRequest) -> Boolean)?` (default: `null`) — Custom functional predicate to determine if a request should be explicitly allowed.
+- `allowMainFrame: Boolean` (default: `true`) — Whether to exempt the top-level main frame navigation from filtering.
+- `mode: AssetFilterMode` (default: `AssetFilterMode.BLOCKLIST`) — Operating mode (BLOCKLIST or ALLOWLIST).
 
 ## Properties
 
@@ -4418,6 +5111,31 @@ fun shouldBlock(request: KromiumWebResourceRequest): Boolean
 
 Determines whether a given request should be blocked based on configured filter rules and mode.
 
+- **Param** `request: KromiumWebResourceRequest` — The incoming web resource request.
+- **Returns:** `Boolean`
+
+### `extractHost()` *(companion)*
+
+```kotlin
+fun extractHost(url: String): String?
+```
+
+Safely extracts the host component from a URL without throwing on non-standard URIs.
+
+- **Param** `url: String` — The URL to extract host from.
+- **Returns:** `String?`
+
+### `isHostAllowed()` *(companion)*
+
+```kotlin
+fun isHostAllowed(url: String, allowedHosts: Set<String>): Boolean
+```
+
+Helper to verify whether a URL's host matches the allowed host set (including subdomains).
+
+- **Param** `url: String` — The URL to test.
+- **Param** `allowedHosts: Set<String>` — Set of allowed hostnames or patterns.
+- **Returns:** `Boolean`
 
 
 ---
@@ -4430,7 +5148,19 @@ enum class AssetFilterMode
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Operating mode for KromiumAssetFilter.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`BLOCKLIST`** | `AssetFilterMode.BLOCKLIST` | Default allow: requests proceed unless matched by a blocking rule. Any configured allow rules act as bypass exceptions that unblock specific requests. |
+| **`ALLOWLIST`** | `AssetFilterMode.ALLOWLIST` | Default block: all requests are blocked unless explicitly permitted by an allow rule. |
 
 
 ---
@@ -4443,7 +5173,38 @@ enum class KromiumResourceType
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Platform-agnostic representation of web resource types for network interception and asset filtering.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`MAIN_FRAME`** | `KromiumResourceType.MAIN_FRAME` | Top-level main frame HTML page navigation. |
+| **`SUB_FRAME`** | `KromiumResourceType.SUB_FRAME` | Nested iframe navigation. |
+| **`STYLESHEET`** | `KromiumResourceType.STYLESHEET` | CSS stylesheet resource. |
+| **`SCRIPT`** | `KromiumResourceType.SCRIPT` | JavaScript external script. |
+| **`IMAGE`** | `KromiumResourceType.IMAGE` | Image graphic resource. |
+| **`FONT_RESOURCE`** | `KromiumResourceType.FONT_RESOURCE` | Web font resource. |
+| **`SUB_RESOURCE`** | `KromiumResourceType.SUB_RESOURCE` | Generic subresource. |
+| **`OBJECT`** | `KromiumResourceType.OBJECT` | Embedded object resource. |
+| **`MEDIA`** | `KromiumResourceType.MEDIA` | Audio or video stream/media file. |
+| **`WORKER`** | `KromiumResourceType.WORKER` | Dedicated Web Worker script. |
+| **`SHARED_WORKER`** | `KromiumResourceType.SHARED_WORKER` | Shared Web Worker script. |
+| **`PREFETCH`** | `KromiumResourceType.PREFETCH` | Prefetched network resource. |
+| **`FAVICON`** | `KromiumResourceType.FAVICON` | Page favicon icon. |
+| **`XHR`** | `KromiumResourceType.XHR` | XMLHttpRequest or Fetch API HTTP request. |
+| **`PING`** | `KromiumResourceType.PING` | Hyperlink audit ping request. |
+| **`SERVICE_WORKER`** | `KromiumResourceType.SERVICE_WORKER` | Service worker script. |
+| **`CSP_REPORT`** | `KromiumResourceType.CSP_REPORT` | Content Security Policy violation report. |
+| **`PLUGIN_RESOURCE`** | `KromiumResourceType.PLUGIN_RESOURCE` | Plugin-initiated resource request. |
+| **`NAVIGATION_PRELOAD_MAIN_FRAME`** | `KromiumResourceType.NAVIGATION_PRELOAD_MAIN_FRAME` | Navigation preload request for main frame. |
+| **`NAVIGATION_PRELOAD_SUB_FRAME`** | `KromiumResourceType.NAVIGATION_PRELOAD_SUB_FRAME` | Navigation preload request for subframe. |
+| **`UNKNOWN`** | `KromiumResourceType.UNKNOWN` | Unknown or unclassified resource type. |
 
 
 ---
@@ -4464,7 +5225,28 @@ data class KromiumWebResourceRequest(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents an outgoing web resource request that can be inspected and modified by a KromiumRequestInterceptor.
+
+## Constructors
+
+```kotlin
+KromiumWebResourceRequest(url: String, method: String, headers: MutableMap<String, String>, isNavigation: Boolean, isDownload: Boolean, resourceType: KromiumResourceType = KromiumResourceType.UNKNOWN, requestInitiator: String? = null)
+```
+
+Constructs an outgoing web resource request model.
+
+- `url: String` — The destination URL of the request.
+- `method: String` — HTTP method (GET, POST, etc.).
+- `headers: MutableMap<String, String>` — Mutable map of request headers.
+- `isNavigation: Boolean` — Whether this request represents a top-level or frame navigation.
+- `isDownload: Boolean` — Whether this request initiates a file download.
+- `resourceType: KromiumResourceType` (default: `KromiumResourceType.UNKNOWN`) — The resource type (e.g., SCRIPT, IMAGE, XHR).
+- `requestInitiator: String?` (default: `null`) — The origin URL that initiated this request, or null.
 
 ## Properties
 
@@ -4489,7 +5271,12 @@ fun interface KromiumRequestInterceptor
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface to intercept and modify HTTP/HTTPS requests or block unwanted domains.
 
 ## Methods
 
@@ -4501,6 +5288,8 @@ fun intercept(request: KromiumWebResourceRequest): Boolean
 
 Intercepts an outgoing request. Developers can mutate request.headers or return true to cancel/block the request.
 
+- **Param** `request: KromiumWebResourceRequest` — The outgoing resource request.
+- **Returns:** `Boolean`
 
 
 ---
@@ -4513,7 +5302,12 @@ fun interface KromiumNavigationInterceptor
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface to intercept and override browser navigation.
 
 ## Methods
 
@@ -4525,6 +5319,9 @@ fun shouldOverrideUrlLoading(url: String, isRedirect: Boolean): Boolean
 
 Called before browser navigation occurs. Returns true to cancel the navigation, false to allow it.
 
+- **Param** `url: String` — The target URL.
+- **Param** `isRedirect: Boolean` — True if this navigation is the result of a server or client redirect.
+- **Returns:** `Boolean`
 
 
 ---
@@ -4537,7 +5334,12 @@ fun interface KromiumAuthListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Listener for handling HTTP Basic, Digest, or Proxy authentication challenges.
 
 ## Methods
 
@@ -4549,6 +5351,8 @@ fun onAuthRequired(request: KromiumAuthRequest): KromiumAuthResponse
 
 Called when an authentication challenge is received.
 
+- **Param** `request: KromiumAuthRequest` — The authentication challenge details.
+- **Returns:** `KromiumAuthResponse`
 
 
 ---
@@ -4567,7 +5371,26 @@ data class KromiumAuthRequest(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Details of an authentication challenge requested by a web server or proxy.
+
+## Constructors
+
+```kotlin
+KromiumAuthRequest(isProxy: Boolean, host: String, port: Int, realm: String, scheme: String)
+```
+
+Constructs an authentication challenge request descriptor.
+
+- `isProxy: Boolean` — Whether the challenge was issued by an HTTP/HTTPS proxy.
+- `host: String` — Hostname requiring authentication.
+- `port: Int` — Port number requiring authentication.
+- `realm: String` — Authentication realm specified by the challenge.
+- `scheme: String` — Authentication scheme (e.g., Basic, Digest, NTLM).
 
 ## Properties
 
@@ -4590,7 +5413,43 @@ sealed class KromiumAuthResponse
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.network`
+- **Category:** Network & Security
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+The response decision for an authentication challenge.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`Cancel`** | `KromiumAuthResponse.Cancel` | Cancel the authentication request. |
+| **`Proceed`** | `KromiumAuthResponse.Proceed` | Provide authentication credentials with username and password. |
+
+## Methods
+
+### `cancel()` *(companion)*
+
+```kotlin
+fun cancel(): KromiumAuthResponse
+```
+
+Returns a response that cancels the authentication challenge.
+
+- **Returns:** `KromiumAuthResponse`
+
+### `proceed()` *(companion)*
+
+```kotlin
+fun proceed(username: String, password: String): KromiumAuthResponse
+```
+
+Returns a response providing authentication credentials.
+
+- **Param** `username: String` — Username for authentication.
+- **Param** `password: String` — Password for authentication.
+- **Returns:** `KromiumAuthResponse`
 
 
 ---
@@ -4753,7 +5612,7 @@ Factory method creating a MultiProtocol proxy router.
 
 | Exception | When Thrown |
 | :--- | :--- |
-| **`KromiumException.InvalidConfig`** |  |
+| **`KromiumException.InvalidConfig`** | When proxy host is blank, port is not in 1..65535, PAC script URL is blank, or multi-protocol config has no rules. |
 
 ## Code Examples
 
@@ -5099,7 +5958,12 @@ interface KromiumStorage
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.storage`
+- **Category:** Cookie & Storage
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for Cookie and Storage Management. Provides methods for clearing cache, reading cookies, and mutating storage state.
 
 ## Methods
 
@@ -5111,6 +5975,7 @@ fun getCookiesAsync(): CompletableFuture<Map<String, String>>
 
 Retrieves all cookies available to the current page.
 
+- **Returns:** `CompletableFuture<Map<String, String>>`
 
 ### `getCookieAsync()`
 
@@ -5120,6 +5985,8 @@ fun getCookieAsync(name: String): CompletableFuture<String?>
 
 Retrieves a specific cookie by name.
 
+- **Param** `name: String` — The cookie name.
+- **Returns:** `CompletableFuture<String?>`
 
 ### `setCookie()`
 
@@ -5129,6 +5996,14 @@ fun setCookie(name: String, value: String, domain: String? = null, path: String 
 
 Sets a cookie on the global cookie manager.
 
+- **Param** `name: String` — Cookie name.
+- **Param** `value: String` — Cookie value.
+- **Param** `domain: String?` (default: `null`) — Cookie domain.
+- **Param** `path: String` (default: `"/"`) — Cookie path.
+- **Param** `isSecure: Boolean` (default: `false`) — Whether cookie is HTTPS only.
+- **Param** `isHttpOnly: Boolean` (default: `false`) — Whether cookie is HttpOnly.
+- **Param** `expires: Date?` (default: `null`) — Expiration date, or null for session cookie.
+- **Returns:** `Boolean`
 
 ### `clearCookies()`
 
@@ -5138,6 +6013,7 @@ fun clearCookies(): Boolean
 
 Clears all cookies from the global manager.
 
+- **Returns:** `Boolean`
 
 ### `clearWebStorageAsync()`
 
@@ -5147,6 +6023,7 @@ fun clearWebStorageAsync(): CompletableFuture<Boolean>
 
 Clears Local Storage and Session Storage for the current origin.
 
+- **Returns:** `CompletableFuture<Boolean>`
 
 ### `clearBrowsingDataAsync()`
 
@@ -5156,6 +6033,9 @@ fun clearBrowsingDataAsync(clearCookies: Boolean = true, clearStorage: Boolean =
 
 Aggregates cookie and storage clearing.
 
+- **Param** `clearCookies: Boolean` (default: `true`) — Whether to clear cookies.
+- **Param** `clearStorage: Boolean` (default: `true`) — Whether to clear web storage.
+- **Returns:** `CompletableFuture<Boolean>`
 
 
 ---
@@ -5168,7 +6048,12 @@ interface KromiumDownloads
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.download`
+- **Category:** Downloads
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for download management operations.
 
 ## Methods
 
@@ -5180,6 +6065,8 @@ fun startDownload(url: String)
 
 Starts a download of the given URL.
 
+- **Param** `url: String` — The URL of the resource to download.
+- **Returns:** `Unit`
 
 ### `cancelDownload()`
 
@@ -5189,6 +6076,8 @@ fun cancelDownload(downloadId: Int): Boolean
 
 Cancels an active download by its ID.
 
+- **Param** `downloadId: Int` — The unique identifier of the download.
+- **Returns:** `Boolean`
 
 ### `pauseDownload()`
 
@@ -5198,6 +6087,8 @@ fun pauseDownload(downloadId: Int): Boolean
 
 Pauses an active download by its ID.
 
+- **Param** `downloadId: Int` — The unique identifier of the download.
+- **Returns:** `Boolean`
 
 ### `resumeDownload()`
 
@@ -5207,6 +6098,8 @@ fun resumeDownload(downloadId: Int): Boolean
 
 Resumes a paused download by its ID.
 
+- **Param** `downloadId: Int` — The unique identifier of the download.
+- **Returns:** `Boolean`
 
 ### `isDownloadPaused()`
 
@@ -5216,6 +6109,8 @@ fun isDownloadPaused(downloadId: Int): Boolean
 
 Checks if a download is currently paused.
 
+- **Param** `downloadId: Int` — The unique identifier of the download.
+- **Returns:** `Boolean`
 
 
 ---
@@ -5241,7 +6136,33 @@ data class KromiumDownloadItem(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.download`
+- **Category:** Downloads
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Metadata representing a file download event from the browser engine.
+
+## Constructors
+
+```kotlin
+KromiumDownloadItem(id: Int, url: String, suggestedFileName: String, totalBytes: Long, receivedBytes: Long, percentComplete: Int, speed: Long, isInProgress: Boolean, isComplete: Boolean, isCanceled: Boolean, isPaused: Boolean = false, fullPath: String = "")
+```
+
+Constructs a download item metadata instance.
+
+- `id: Int` — Unique identifier of the download.
+- `url: String` — Source URL of the download.
+- `suggestedFileName: String` — Suggested filename for the download item.
+- `totalBytes: Long` — Total size of the file in bytes, or -1 if unknown.
+- `receivedBytes: Long` — Number of bytes received so far.
+- `percentComplete: Int` — Download completion percentage (0-100), or -1 if indeterminate.
+- `speed: Long` — Estimated transfer speed in bytes per second.
+- `isInProgress: Boolean` — Whether the download is currently in progress.
+- `isComplete: Boolean` — Whether the download has finished successfully.
+- `isCanceled: Boolean` — Whether the download was canceled.
+- `isPaused: Boolean` (default: `false`) — Whether the download is paused.
+- `fullPath: String` (default: `""`) — Destination file path on disk.
 
 ## Properties
 
@@ -5271,7 +6192,12 @@ fun interface KromiumBeforeDownloadListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.download`
+- **Category:** Downloads
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface to dynamically resolve the target path before a download begins.
 
 ## Methods
 
@@ -5283,6 +6209,9 @@ fun onBeforeDownload(item: KromiumDownloadItem, suggestedFileName: String): Stri
 
 Intercepts a download request before it starts. Returns the absolute path where the file should be saved, null to use the default path, or an empty string "" to cancel the download.
 
+- **Param** `item: KromiumDownloadItem` — The download item information.
+- **Param** `suggestedFileName: String` — The file name suggested by the server.
+- **Returns:** `String?`
 
 
 ---
@@ -5295,7 +6224,12 @@ fun interface KromiumDownloadListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.download`
+- **Category:** Downloads
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Callback for listening to and customizing file downloads.
 
 ## Methods
 
@@ -5307,6 +6241,8 @@ fun onDownloadUpdated(item: KromiumDownloadItem)
 
 Callback triggered when progress or state of a download item changes.
 
+- **Param** `item: KromiumDownloadItem` — The updated download item metadata.
+- **Returns:** `Unit`
 
 
 ---
@@ -5323,7 +6259,24 @@ data class KromiumDownloadProgress(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.download`
+- **Category:** Downloads
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Detailed download progress state.
+
+## Constructors
+
+```kotlin
+KromiumDownloadProgress(bytesRead: Long, totalBytes: Long?, fraction: Float)
+```
+
+Constructs a download progress record.
+
+- `bytesRead: Long` — Number of bytes downloaded so far.
+- `totalBytes: Long?` — Expected total file size in bytes, or null if unknown.
+- `fraction: Float` — Fraction of download completed from 0.0f to 1.0f.
 
 ## Properties
 
@@ -5333,6 +6286,7 @@ data class KromiumDownloadProgress(
 | **`totalBytes`** | `Long?` | Expected total file size in bytes, or null if unknown. |
 | **`fraction`** | `Float` | Fraction of download completed from 0.0f to 1.0f. |
 | **`percentage`** | `Int` | Calculated percentage (0 to 100). |
+| `Initial` *(companion)* | `KromiumDownloadProgress` | Initial download progress instance with 0 bytes read and 0.0f fraction. |
 
 
 ---
@@ -5350,7 +6304,25 @@ data class KromiumPermissionRequest(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.permission`
+- **Category:** Permissions & Devices
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Encapsulates an incoming media or device permission request from a web page.
+
+## Constructors
+
+```kotlin
+KromiumPermissionRequest(url: String, origin: String, requestedTypes: Set<KromiumPermissionType>, rawFlags: Int)
+```
+
+Constructs a permission request descriptor.
+
+- `url: String` — Full URL of the frame initiating the permission request.
+- `origin: String` — Extracted web origin.
+- `requestedTypes: Set<KromiumPermissionType>` — The set of permission types being requested.
+- `rawFlags: Int` — The raw Chromium media permission bitmask.
 
 ## Properties
 
@@ -5371,6 +6343,7 @@ fun hasAudio(): Boolean
 
 True if the request seeks microphone access.
 
+- **Returns:** `Boolean`
 
 ### `hasVideo()`
 
@@ -5380,6 +6353,7 @@ fun hasVideo(): Boolean
 
 True if the request seeks camera / webcam video capture access.
 
+- **Returns:** `Boolean`
 
 ### `hasScreenShare()`
 
@@ -5389,6 +6363,7 @@ fun hasScreenShare(): Boolean
 
 True if the request seeks screen sharing / desktop video capture access.
 
+- **Returns:** `Boolean`
 
 ### `hasDesktopAudio()`
 
@@ -5398,6 +6373,7 @@ fun hasDesktopAudio(): Boolean
 
 True if the request seeks system audio capture access.
 
+- **Returns:** `Boolean`
 
 ### `contains()`
 
@@ -5407,6 +6383,20 @@ fun contains(type: KromiumPermissionType): Boolean
 
 True if the request includes the specified permission type.
 
+- **Param** `type: KromiumPermissionType` — The permission type to check for.
+- **Returns:** `Boolean`
+
+### `from()` *(companion)*
+
+```kotlin
+fun from(requestingUrl: String, accessFlags: Int): KromiumPermissionRequest
+```
+
+Constructs a KromiumPermissionRequest from a URL and raw native bitmask.
+
+- **Param** `requestingUrl: String` — Full URL of requesting frame.
+- **Param** `accessFlags: Int` — Bitmask of Chromium access flags.
+- **Returns:** `KromiumPermissionRequest`
 
 
 ---
@@ -5419,7 +6409,43 @@ sealed class KromiumPermissionDecision
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.permission`
+- **Category:** Permissions & Devices
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Outcome decision returned by a KromiumPermissionListener in response to a web permission request.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`Grant`** | `KromiumPermissionDecision.Grant` | Grants access to the requested permissions (all, or an optional restricted subset). |
+| **`Deny`** | `KromiumPermissionDecision.Deny` | Denies access to all requested permissions. |
+
+## Methods
+
+### `grant()` *(companion)*
+
+```kotlin
+fun grant(vararg types: KromiumPermissionType): Grant
+```
+
+Selectively grants a specific subset of permissions.
+
+- **Param** `types: vararg KromiumPermissionType` — The specific permission types to grant.
+- **Returns:** `Grant`
+
+### `grant()` *(companion)*
+
+```kotlin
+fun grant(types: Iterable<KromiumPermissionType>): Grant
+```
+
+Selectively grants a specific collection of permissions.
+
+- **Param** `types: Iterable<KromiumPermissionType>` — The specific permission types to grant.
+- **Returns:** `Grant`
 
 
 ---
@@ -5432,7 +6458,12 @@ fun interface KromiumPermissionListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.permission`
+- **Category:** Permissions & Devices
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface for intercepting and deciding on media/hardware permission requests.
 
 ## Methods
 
@@ -5444,6 +6475,50 @@ fun onRequestPermission(request: KromiumPermissionRequest): KromiumPermissionDec
 
 Evaluates an incoming KromiumPermissionRequest and returns a KromiumPermissionDecision.
 
+- **Param** `request: KromiumPermissionRequest` — Details of the requesting web frame, origin, and requested permission types.
+- **Returns:** `KromiumPermissionDecision`
+
+### `grantAll()` *(companion)*
+
+```kotlin
+fun grantAll(): KromiumPermissionListener
+```
+
+Creates a listener that automatically grants all media and device permission requests.
+
+- **Returns:** `KromiumPermissionListener`
+
+### `denyAll()` *(companion)*
+
+```kotlin
+fun denyAll(): KromiumPermissionListener
+```
+
+Creates a listener that automatically denies all media and device permission requests.
+
+- **Returns:** `KromiumPermissionListener`
+
+### `forOrigins()` *(companion)*
+
+```kotlin
+fun forOrigins(allowedOrigins: Set<String>): KromiumPermissionListener
+```
+
+Creates a listener that grants permissions only if the origin is explicitly allowed.
+
+- **Param** `allowedOrigins: Set<String>` — Set of allowed origin URLs or hostnames.
+- **Returns:** `KromiumPermissionListener`
+
+### `forOrigins()` *(companion)*
+
+```kotlin
+fun forOrigins(vararg allowedOrigins: String): KromiumPermissionListener
+```
+
+Creates a listener that grants permissions only if the origin is explicitly allowed.
+
+- **Param** `allowedOrigins: vararg String` — Allowed origin URLs or hostnames.
+- **Returns:** `KromiumPermissionListener`
 
 
 ---
@@ -5456,13 +6531,51 @@ enum class KromiumPermissionType(val flag: Int)
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.permission`
+- **Category:** Permissions & Devices
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Types of media and hardware device permissions requested by web applications.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`AUDIO_CAPTURE`** | `KromiumPermissionType.AUDIO_CAPTURE` | Microphone / audio input device access (DEVICE_AUDIO_CAPTURE). |
+| **`VIDEO_CAPTURE`** | `KromiumPermissionType.VIDEO_CAPTURE` | Camera / video input device access (DEVICE_VIDEO_CAPTURE). |
+| **`DESKTOP_AUDIO`** | `KromiumPermissionType.DESKTOP_AUDIO` | Desktop audio access (DESKTOP_AUDIO_CAPTURE). |
+| **`DESKTOP_VIDEO`** | `KromiumPermissionType.DESKTOP_VIDEO` | Screen sharing / desktop video access (DESKTOP_VIDEO_CAPTURE). |
 
 ## Properties
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | **`flag`** | `Int` | Bitmask value corresponding to Chromium's native media permission flags. |
+
+## Methods
+
+### `fromFlags()` *(companion)*
+
+```kotlin
+fun fromFlags(flags: Int): Set<KromiumPermissionType>
+```
+
+Decodes a native Chromium media permission bitmask into a set of KromiumPermissionType.
+
+- **Param** `flags: Int` — Bitmask of Chromium access flags.
+- **Returns:** `Set<KromiumPermissionType>`
+
+### `toFlags()` *(companion)*
+
+```kotlin
+fun toFlags(types: Iterable<KromiumPermissionType>): Int
+```
+
+Encodes a collection of KromiumPermissionType into a native Chromium bitmask.
+
+- **Param** `types: Iterable<KromiumPermissionType>` — Collection of permission types.
+- **Returns:** `Int`
 
 
 ---
@@ -5489,7 +6602,34 @@ data class KromiumPdfSettings @JvmOverloads constructor(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.print`
+- **Category:** PDF & Printing
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Comprehensive configuration settings for exporting web pages to vector PDF documents.
+
+## Constructors
+
+```kotlin
+KromiumPdfSettings(landscape: Boolean = false, printBackground: Boolean = false, scale: Double = 1.0, paperSize: KromiumPaperSize = KromiumPaperSize.A4, preferCssPageSize: Boolean = false, margins: KromiumPdfMargins = KromiumPdfMargins.Default, pageRanges: String = "", displayHeaderFooter: Boolean = false, headerTemplate: String = "", footerTemplate: String = "", createDirectories: Boolean = false, generateTaggedPdf: Boolean = false, generateDocumentOutline: Boolean = false)
+```
+
+Constructs PDF export settings.
+
+- `landscape: Boolean` (default: `false`) — True for landscape orientation, false for portrait.
+- `printBackground: Boolean` (default: `false`) — True to print CSS background graphics, gradients, and colors.
+- `scale: Double` (default: `1.0`) — Scaling of webpage rendering (1.0 = 100%).
+- `paperSize: KromiumPaperSize` (default: `KromiumPaperSize.A4`) — Dimensions of output paper.
+- `preferCssPageSize: Boolean` (default: `false`) — True to prefer page size defined by CSS @page rule.
+- `margins: KromiumPdfMargins` (default: `KromiumPdfMargins.Default`) — Margin specifications for the page.
+- `pageRanges: String` (default: `""`) — Page ranges to print (e.g. '1-5, 8, 11-13'). Empty prints all pages.
+- `displayHeaderFooter: Boolean` (default: `false`) — True to display HTML header and footer.
+- `headerTemplate: String` (default: `""`) — HTML template for print header.
+- `footerTemplate: String` (default: `""`) — HTML template for print footer.
+- `createDirectories: Boolean` (default: `false`) — True to automatically create missing parent directories for target file.
+- `generateTaggedPdf: Boolean` (default: `false`) — True to generate tagged (accessible) PDF.
+- `generateDocumentOutline: Boolean` (default: `false`) — True to generate document outline (bookmarks) from headers.
 
 ## Properties
 
@@ -5508,6 +6648,19 @@ data class KromiumPdfSettings @JvmOverloads constructor(
 | **`createDirectories`** | `Boolean` | True to automatically create missing parent directories for target file. |
 | **`generateTaggedPdf`** | `Boolean` | True to generate tagged (accessible) PDF. |
 | **`generateDocumentOutline`** | `Boolean` | True to generate document outline (bookmarks) from headers. |
+| `Default` *(companion)* | `KromiumPdfSettings` | Default PDF print settings. |
+
+## Methods
+
+### `builder()` *(companion)*
+
+```kotlin
+fun builder(): Builder
+```
+
+Creates a new fluent Builder.
+
+- **Returns:** `Builder`
 
 
 ---
@@ -5523,7 +6676,23 @@ data class KromiumPaperSize(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.print`
+- **Category:** PDF & Printing
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Standard paper dimension definitions for PDF printing.
+
+## Constructors
+
+```kotlin
+KromiumPaperSize(widthInches: Double, heightInches: Double)
+```
+
+Constructs a paper size with width and height in inches.
+
+- `widthInches: Double` — Width of the page in inches.
+- `heightInches: Double` — Height of the page in inches.
 
 ## Properties
 
@@ -5531,6 +6700,38 @@ data class KromiumPaperSize(
 | :--- | :--- | :--- |
 | **`widthInches`** | `Double` | Width of the page in inches. |
 | **`heightInches`** | `Double` | Height of the page in inches. |
+| `A4` *(companion)* | `KromiumPaperSize` | Standard ISO A4 (210 mm × 297 mm / 8.27 in × 11.69 in). |
+| `Letter` *(companion)* | `KromiumPaperSize` | Standard North American Letter (8.5 in × 11.0 in / 215.9 mm × 279.4 mm). |
+| `Legal` *(companion)* | `KromiumPaperSize` | Standard North American Legal (8.5 in × 14.0 in / 215.9 mm × 355.6 mm). |
+| `Tabloid` *(companion)* | `KromiumPaperSize` | Standard Tabloid / Ledger (11.0 in × 17.0 in / 279.4 mm × 431.8 mm). |
+| `A3` *(companion)* | `KromiumPaperSize` | Standard ISO A3 (297 mm × 420 mm / 11.69 in × 16.54 in). |
+| `A5` *(companion)* | `KromiumPaperSize` | Standard ISO A5 (148 mm × 210 mm / 5.83 in × 8.27 in). |
+
+## Methods
+
+### `fromMillimeters()` *(companion)*
+
+```kotlin
+fun fromMillimeters(widthMm: Double, heightMm: Double): KromiumPaperSize
+```
+
+Creates a paper size with dimensions specified in millimeters.
+
+- **Param** `widthMm: Double` — Width in millimeters.
+- **Param** `heightMm: Double` — Height in millimeters.
+- **Returns:** `KromiumPaperSize`
+
+### `fromInches()` *(companion)*
+
+```kotlin
+fun fromInches(widthInches: Double, heightInches: Double): KromiumPaperSize
+```
+
+Creates a paper size with dimensions specified in inches.
+
+- **Param** `widthInches: Double` — Width in inches.
+- **Param** `heightInches: Double` — Height in inches.
+- **Returns:** `KromiumPaperSize`
 
 
 ---
@@ -5543,7 +6744,51 @@ sealed class KromiumPdfMargins
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.print`
+- **Category:** PDF & Printing
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Page margin configuration for PDF printing.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`Default`** | `KromiumPdfMargins.Default` | Standard Chromium default margins (0.4 inches / ~10 mm). |
+| **`None`** | `KromiumPdfMargins.None` | Borderless printing with zero margins. |
+| **`Minimum`** | `KromiumPdfMargins.Minimum` | Minimum allowable margins (~0.1 inches / ~2.5 mm). |
+| **`Custom`** | `KromiumPdfMargins.Custom` | Custom margins specified in inches. |
+
+## Methods
+
+### `fromMillimeters()` *(companion)*
+
+```kotlin
+fun fromMillimeters(topMm: Double, rightMm: Double, bottomMm: Double, leftMm: Double): Custom
+```
+
+Creates custom margins with values specified in millimeters.
+
+- **Param** `topMm: Double` — Top margin in millimeters.
+- **Param** `rightMm: Double` — Right margin in millimeters.
+- **Param** `bottomMm: Double` — Bottom margin in millimeters.
+- **Param** `leftMm: Double` — Left margin in millimeters.
+- **Returns:** `Custom`
+
+### `fromInches()` *(companion)*
+
+```kotlin
+fun fromInches(topInches: Double, rightInches: Double, bottomInches: Double, leftInches: Double): Custom
+```
+
+Creates custom margins with values specified in inches.
+
+- **Param** `topInches: Double` — Top margin in inches.
+- **Param** `rightInches: Double` — Right margin in inches.
+- **Param** `bottomInches: Double` — Bottom margin in inches.
+- **Param** `leftInches: Double` — Left margin in inches.
+- **Returns:** `Custom`
 
 
 ---
@@ -5565,7 +6810,29 @@ data class KromiumCustomScheme @JvmOverloads constructor(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Configuration for registering a custom protocol scheme with the underlying Chromium engine.
+
+## Constructors
+
+```kotlin
+KromiumCustomScheme(schemeName: String, isStandard: Boolean = true, isLocal: Boolean = true, isDisplayIsolated: Boolean = false, isSecure: Boolean = true, isCorsEnabled: Boolean = true, isCspBypassing: Boolean = false, isFetchEnabled: Boolean = true)
+```
+
+Constructs a custom protocol scheme registration configuration.
+
+- `schemeName: String` — The name of the custom protocol scheme (e.g. 'app').
+- `isStandard: Boolean` (default: `true`) — If true, the scheme will be treated as a standard scheme with authority/host component.
+- `isLocal: Boolean` (default: `true`) — If true, the scheme will be treated as local, similar to file://.
+- `isDisplayIsolated: Boolean` (default: `false`) — If true, the scheme can only be displayed from other origins with the same scheme.
+- `isSecure: Boolean` (default: `true`) — If true, treated as secure (HTTPS-equivalent: Web Crypto, Service Workers, Storage).
+- `isCorsEnabled: Boolean` (default: `true`) — If true, cross-origin requests (CORS) from/to this scheme are permitted.
+- `isCspBypassing: Boolean` (default: `false`) — If true, Content Security Policy enforcements are bypassed.
+- `isFetchEnabled: Boolean` (default: `true`) — If true, the Fetch API is allowed for this scheme.
 
 ## Properties
 
@@ -5579,6 +6846,30 @@ data class KromiumCustomScheme @JvmOverloads constructor(
 | **`isCorsEnabled`** | `Boolean` | If true, CORS from/to this scheme are permitted. |
 | **`isCspBypassing`** | `Boolean` | If true, CSP enforcements are bypassed. |
 | **`isFetchEnabled`** | `Boolean` | If true, Fetch API is allowed for this scheme. |
+
+## Methods
+
+### `secure()` *(companion)*
+
+```kotlin
+fun secure(schemeName: String): KromiumCustomScheme
+```
+
+Creates a secure, local custom scheme with CORS and standard URL handling enabled.
+
+- **Param** `schemeName: String` — The name of the scheme.
+- **Returns:** `KromiumCustomScheme`
+
+### `standard()` *(companion)*
+
+```kotlin
+fun standard(schemeName: String): KromiumCustomScheme
+```
+
+Creates a standard custom scheme without local origin isolation.
+
+- **Param** `schemeName: String` — The name of the scheme.
+- **Returns:** `KromiumCustomScheme`
 
 
 ---
@@ -5595,7 +6886,24 @@ data class KromiumSchemeRegistration(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Registration entry pairing a scheme and domain name with a KromiumAssetHandler.
+
+## Constructors
+
+```kotlin
+KromiumSchemeRegistration(schemeName: String, domainName: String?, handler: KromiumAssetHandler)
+```
+
+Constructs a scheme registration entry.
+
+- `schemeName: String` — The scheme protocol (e.g. 'app', 'https').
+- `domainName: String?` — Optional domain/authority (e.g. 'myapp' or null for all domains).
+- `handler: KromiumAssetHandler` — The KromiumAssetHandler serving virtual responses.
 
 ## Properties
 
@@ -5616,7 +6924,12 @@ fun interface KromiumAssetHandler
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Functional interface for handling intercepted virtual asset requests.
 
 ## Methods
 
@@ -5628,6 +6941,8 @@ fun handle(request: KromiumAssetRequest): KromiumAssetResponse?
 
 Handles an incoming KromiumAssetRequest and returns a KromiumAssetResponse, or null to produce a 404 response.
 
+- **Param** `request: KromiumAssetRequest` — The intercepted virtual HTTP request.
+- **Returns:** `KromiumAssetResponse?`
 
 
 ---
@@ -5649,7 +6964,29 @@ data class KromiumAssetRequest @JvmOverloads constructor(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents an incoming virtual HTTP request intercepted by a KromiumAssetHandler.
+
+## Constructors
+
+```kotlin
+KromiumAssetRequest(url: String, method: String = "GET", scheme: String = "", domain: String = "", path: String = "/", queryString: String? = null, queryParameters: Map<String, String> = emptyMap(), headers: Map<String, String> = emptyMap())
+```
+
+Constructs an asset request descriptor.
+
+- `url: String` — The full URL string of the intercepted request.
+- `method: String` (default: `"GET"`) — The HTTP method (e.g. 'GET', 'POST').
+- `scheme: String` (default: `""`) — The protocol scheme (e.g. 'app', 'https').
+- `domain: String` (default: `""`) — The host or authority domain component.
+- `path: String` (default: `"/"`) — The absolute request path without query strings.
+- `queryString: String?` (default: `null`) — The raw URL query string (without the leading '?'), or null.
+- `queryParameters: Map<String, String>` (default: `emptyMap()`) — Parsed query parameters map.
+- `headers: Map<String, String>` (default: `emptyMap()`) — Request headers map.
 
 ## Properties
 
@@ -5674,6 +7011,8 @@ fun getHeader(name: String): String?
 
 Retrieves the value of a specific HTTP header in a case-insensitive manner.
 
+- **Param** `name: String` — The header name to lookup.
+- **Returns:** `String?`
 
 ### `getQueryParam()`
 
@@ -5683,6 +7022,8 @@ fun getQueryParam(key: String): String?
 
 Retrieves a query parameter by key.
 
+- **Param** `key: String` — The query parameter name.
+- **Returns:** `String?`
 
 
 ---
@@ -5702,7 +7043,27 @@ class KromiumAssetResponse @JvmOverloads constructor(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents a virtual HTTP response returned by a KromiumAssetHandler to fulfill a custom scheme request.
+
+## Constructors
+
+```kotlin
+KromiumAssetResponse(statusCode: Int = 200, statusText: String = "OK", mimeType: String = "application/octet-stream", contentLength: Long? = null, headers: Map<String, String> = emptyMap(), openStream: () -> InputStream)
+```
+
+Constructs a virtual HTTP response.
+
+- `statusCode: Int` (default: `200`) — HTTP response status code.
+- `statusText: String` (default: `"OK"`) — HTTP status description.
+- `mimeType: String` (default: `"application/octet-stream"`) — MIME content type.
+- `contentLength: Long?` (default: `null`) — Total content length in bytes, or null.
+- `headers: Map<String, String>` (default: `emptyMap()`) — Response headers map.
+- `openStream: () -> InputStream` — Lambda returning an InputStream to stream data.
 
 ## Properties
 
@@ -5725,6 +7086,9 @@ fun withHeader(name: String, value: String): KromiumAssetResponse
 
 Returns a new copy with the specified header added or replaced.
 
+- **Param** `name: String` — Header name.
+- **Param** `value: String` — Header value.
+- **Returns:** `KromiumAssetResponse`
 
 ### `withHeaders()`
 
@@ -5734,6 +7098,8 @@ fun withHeaders(newHeaders: Map<String, String>): KromiumAssetResponse
 
 Returns a new copy with multiple headers appended.
 
+- **Param** `newHeaders: Map<String, String>` — Map of headers to append.
+- **Returns:** `KromiumAssetResponse`
 
 ### `withCors()`
 
@@ -5743,6 +7109,8 @@ fun withCors(allowedOrigins: String = "*"): KromiumAssetResponse
 
 Appends permissive CORS headers.
 
+- **Param** `allowedOrigins: String` (default: `"*"`) — Origins permitted (default: '*').
+- **Returns:** `KromiumAssetResponse`
 
 ### `withCacheControl()`
 
@@ -5752,6 +7120,8 @@ fun withCacheControl(maxAgeSeconds: Int): KromiumAssetResponse
 
 Sets standard Cache-Control header with max-age in seconds.
 
+- **Param** `maxAgeSeconds: Int` — Max age in seconds.
+- **Returns:** `KromiumAssetResponse`
 
 ### `withNoCache()`
 
@@ -5761,6 +7131,100 @@ fun withNoCache(): KromiumAssetResponse
 
 Sets Cache-Control: no-cache, no-store, must-revalidate.
 
+- **Returns:** `KromiumAssetResponse`
+
+### `ok()` *(companion)*
+
+```kotlin
+fun ok(bytes: ByteArray, mimeType: String): KromiumAssetResponse
+```
+
+Creates a 200 OK response from a byte array.
+
+- **Param** `bytes: ByteArray` — Payload bytes.
+- **Param** `mimeType: String` — MIME Content-Type.
+- **Returns:** `KromiumAssetResponse`
+
+### `stream()` *(companion)*
+
+```kotlin
+fun stream(mimeType: String, contentLength: Long? = null, streamProvider: () -> InputStream): KromiumAssetResponse
+```
+
+Creates a streaming response from an InputStream.
+
+- **Param** `mimeType: String` — MIME Content-Type.
+- **Param** `contentLength: Long?` (default: `null`) — Total length if known.
+- **Param** `streamProvider: () -> InputStream` — Provider lambda yielding stream.
+- **Returns:** `KromiumAssetResponse`
+
+### `text()` *(companion)*
+
+```kotlin
+fun text(text: String, mimeType: String = "text/plain; charset=utf-8"): KromiumAssetResponse
+```
+
+Creates a 200 OK response from text with UTF-8 encoding.
+
+- **Param** `text: String` — String text content.
+- **Param** `mimeType: String` (default: `"text/plain; charset=utf-8"`) — MIME type.
+- **Returns:** `KromiumAssetResponse`
+
+### `json()` *(companion)*
+
+```kotlin
+fun json(json: String): KromiumAssetResponse
+```
+
+Creates a 200 OK JSON response.
+
+- **Param** `json: String` — JSON string content.
+- **Returns:** `KromiumAssetResponse`
+
+### `html()` *(companion)*
+
+```kotlin
+fun html(html: String): KromiumAssetResponse
+```
+
+Creates a 200 OK HTML response.
+
+- **Param** `html: String` — HTML string content.
+- **Returns:** `KromiumAssetResponse`
+
+### `notFound()` *(companion)*
+
+```kotlin
+fun notFound(message: String = "404 Not Found"): KromiumAssetResponse
+```
+
+Creates a 404 Not Found response.
+
+- **Param** `message: String` (default: `"404 Not Found"`) — Error message.
+- **Returns:** `KromiumAssetResponse`
+
+### `forbidden()` *(companion)*
+
+```kotlin
+fun forbidden(message: String = "403 Forbidden"): KromiumAssetResponse
+```
+
+Creates a 403 Forbidden response.
+
+- **Param** `message: String` (default: `"403 Forbidden"`) — Error message.
+- **Returns:** `KromiumAssetResponse`
+
+### `error()` *(companion)*
+
+```kotlin
+fun error(statusCode: Int, message: String): KromiumAssetResponse
+```
+
+Creates a generic error response with custom status code.
+
+- **Param** `statusCode: Int` — HTTP status code.
+- **Param** `message: String` — Error message.
+- **Returns:** `KromiumAssetResponse`
 
 
 ---
@@ -5773,7 +7237,12 @@ object KromiumSchemeHandler
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.scheme`
+- **Category:** Custom Schemes
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Factory utilities for creating turnkey KromiumAssetHandler instances to serve web assets from JVM classpath or local directories via custom protocols.
 
 ## Methods
 
@@ -5785,6 +7254,11 @@ fun fromClasspath(resourcePath: String = "", classLoader: ClassLoader = KromiumS
 
 Creates an asset handler that streams resources bundled inside the application JAR or classpath.
 
+- **Param** `resourcePath: String` (default: `""`) — Base path within classpath (e.g. 'web').
+- **Param** `classLoader: ClassLoader` (default: `KromiumSchemeHandler::class.java.classLoader`) — ClassLoader used to locate resources.
+- **Param** `spaFallback: String?` (default: `null`) — Optional fallback file (e.g. 'index.html') served on extensionless GET routes for SPAs.
+- **Param** `defaultHeaders: Map<String, String>` (default: `emptyMap()`) — Default headers appended to every response.
+- **Returns:** `KromiumAssetHandler`
 
 ### `fromDirectory()`
 
@@ -5794,6 +7268,10 @@ fun fromDirectory(directory: File, spaFallback: String? = null, defaultHeaders: 
 
 Creates an asset handler that serves files from a local directory on disk with directory traversal protection.
 
+- **Param** `directory: File` — The local root directory containing web assets.
+- **Param** `spaFallback: String?` (default: `null`) — Optional fallback file name served on extensionless GET routes.
+- **Param** `defaultHeaders: Map<String, String>` (default: `emptyMap()`) — Default headers appended to every response.
+- **Returns:** `KromiumAssetHandler`
 
 ### `create()`
 
@@ -5803,6 +7281,8 @@ fun create(handler: KromiumAssetHandler): KromiumAssetHandler
 
 Creates a custom KromiumAssetHandler from a functional lambda.
 
+- **Param** `handler: KromiumAssetHandler` — The functional handler implementation.
+- **Returns:** `KromiumAssetHandler`
 
 ### `sanitizePath()`
 
@@ -5812,6 +7292,8 @@ fun sanitizePath(rawPath: String): String?
 
 Sanitizes a requested URL path against directory traversal attempts. Returns null if path is malicious.
 
+- **Param** `rawPath: String` — Raw requested URL path.
+- **Returns:** `String?`
 
 
 ---
@@ -5824,7 +7306,12 @@ interface KromiumDevTools
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.devtools`
+- **Category:** DevTools & Logging
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for developer tools operations.
 
 ## Methods
 
@@ -5836,6 +7323,8 @@ fun openDevTools(inspectPoint: Point? = null)
 
 Opens the native Developer Tools for this browser.
 
+- **Param** `inspectPoint: Point?` (default: `null`) — Specific coordinate point to inspect, or null to open DevTools generally.
+- **Returns:** `Unit`
 
 ### `closeDevTools()`
 
@@ -5845,6 +7334,7 @@ fun closeDevTools()
 
 Closes the Developer Tools if they are open.
 
+- **Returns:** `Unit`
 
 
 ---
@@ -5862,7 +7352,25 @@ data class KromiumConsoleMessage(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.devtools`
+- **Category:** DevTools & Logging
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+A message logged to the browser's JavaScript developer console.
+
+## Constructors
+
+```kotlin
+KromiumConsoleMessage(level: KromiumConsoleMessageLevel, message: String, source: String = "", line: Int = 0)
+```
+
+Constructs a console message instance.
+
+- `level: KromiumConsoleMessageLevel` — The severity level of the console message.
+- `message: String` — The text content of the message.
+- `source: String` (default: `""`) — The URL or script origin that emitted the message.
+- `line: Int` (default: `0`) — The line number in the source file where the message was emitted (1-based), or 0 if unknown.
 
 ## Properties
 
@@ -5884,7 +7392,22 @@ enum class KromiumConsoleMessageLevel
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.devtools`
+- **Category:** DevTools & Logging
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Represents the severity level of a browser console message.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`DEBUG`** | `KromiumConsoleMessageLevel.DEBUG` | Debug severity console message. |
+| **`INFO`** | `KromiumConsoleMessageLevel.INFO` | Informational console message. |
+| **`WARNING`** | `KromiumConsoleMessageLevel.WARNING` | Warning severity console message. |
+| **`ERROR`** | `KromiumConsoleMessageLevel.ERROR` | Error severity console message. |
+| **`DEFAULT`** | `KromiumConsoleMessageLevel.DEFAULT` | Default or unspecified severity level. |
 
 
 ---
@@ -5897,7 +7420,12 @@ fun interface KromiumConsoleMessageListener
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.devtools`
+- **Category:** DevTools & Logging
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Listener for JavaScript console messages emitted by the browser.
 
 ## Methods
 
@@ -5909,6 +7437,8 @@ fun onConsoleMessage(message: KromiumConsoleMessage): Boolean
 
 Invoked when a console message is logged. Returns true to indicate the message was handled and suppress default logging, or false to allow standard output.
 
+- **Param** `message: KromiumConsoleMessage` — The structured console message details including severity level.
+- **Returns:** `Boolean`
 
 
 ---
@@ -5921,7 +7451,12 @@ interface KromiumSearch
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.search`
+- **Category:** Search
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Facade for managing in-page text search operations within a browser instance.
 
 ## Methods
 
@@ -5933,6 +7468,11 @@ fun find(searchText: String, forward: Boolean = true, matchCase: Boolean = false
 
 Searches for searchText within the currently loaded web page.
 
+- **Param** `searchText: String` — The text string to search for.
+- **Param** `forward: Boolean` (default: `true`) — Whether to search forward (true) or backward (false).
+- **Param** `matchCase: Boolean` (default: `false`) — Whether the search should be case-sensitive.
+- **Param** `findNext: Boolean` (default: `false`) — Whether this is a continuation of a previous search.
+- **Returns:** `Unit`
 
 ### `stopFinding()`
 
@@ -5942,6 +7482,8 @@ fun stopFinding(clearSelection: Boolean = true)
 
 Stops the current search operation and optionally clears search highlighting.
 
+- **Param** `clearSelection: Boolean` (default: `true`) — Whether to clear the active selection highlighting.
+- **Returns:** `Unit`
 
 
 ---
@@ -5949,6 +7491,7 @@ Stops the current search operation and optionally clears search highlighting.
 # KromiumEngineDownloadConfig
 
 ```kotlin
+@ConsistentCopyVisibility
 data class KromiumEngineDownloadConfig internal constructor(
     val installDir: File?,
     val source: KromiumEngineDownloadSource
@@ -5957,14 +7500,31 @@ data class KromiumEngineDownloadConfig internal constructor(
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.bootstrap`
+- **Category:** Bootstrap & Runtime
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Configuration for downloading and installing the JCEF native engine binaries. Defaults to KromiumEngineDownloadSource.Default (version-pinned JetBrains Runtime CDN).
 
 ## Properties
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
-| **`installDir`** | `File?` | Custom directory to install the downloaded engine binaries. |
-| **`source`** | `KromiumEngineDownloadSource` | Download source strategy for acquiring binaries. |
+| **`installDir`** | `File?` | Custom directory to install or load extracted JCEF engine binaries (or null to use Kromium's default user cache directory or -Dkromium.install.dir). |
+| **`source`** | `KromiumEngineDownloadSource` | Download source strategy for acquiring binaries (defaults to KromiumEngineDownloadSource.Default). |
+
+## Methods
+
+### `builder()` *(companion)*
+
+```kotlin
+@JvmStatic fun builder(): Builder
+```
+
+Creates a new fluent builder initialized with installDir = null and source = KromiumEngineDownloadSource.Default.
+
+- **Returns:** `Builder`
 
 
 ---
@@ -5977,7 +7537,81 @@ sealed interface KromiumEngineDownloadSource
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.bootstrap`
+- **Category:** Bootstrap & Runtime
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Defines the strategy for acquiring the JCEF native engine binaries (pinned JetBrains CDN default, offline manual directory, custom direct URL mirror, or GitHub Releases API).
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`Default`** | `KromiumEngineDownloadSource.Default` | Default strategy (added in v1.0.1.150-b21). Resolves directly from the version-pinned JetBrains Runtime CDN matching this Kromium release with SHA-512 checksum verification and zero GitHub API calls. |
+| **`Manual`** | `KromiumEngineDownloadSource.Manual` | Offline mode: do not attempt any network download. Extracted JCEF binaries must already exist in the configured installDir. |
+| **`DirectUrl`** | `KromiumEngineDownloadSource.DirectUrl` | Download the engine archive (and optional checksum) from an explicit static URL or platform-aware URL resolver. |
+| **`GitHubRelease`** | `KromiumEngineDownloadSource.GitHubRelease` | Resolve and download the engine bundle dynamically from a GitHub Releases API endpoint. |
+
+## Methods
+
+### `defaultSource()` *(companion)*
+
+```kotlin
+@JvmStatic fun defaultSource(): KromiumEngineDownloadSource
+```
+
+Returns the provider's default version-pinned JetBrains CDN download strategy (KromiumEngineDownloadSource.Default).
+
+- **Returns:** `KromiumEngineDownloadSource`
+
+### `manual()` *(companion)*
+
+```kotlin
+@JvmStatic fun manual(): KromiumEngineDownloadSource
+```
+
+Returns the offline manual installation strategy (zero outbound network calls).
+
+- **Returns:** `KromiumEngineDownloadSource`
+
+### `directUrl()` *(companion)*
+
+```kotlin
+@JvmStatic @JvmOverloads fun directUrl(bundleUrl: String, checksumUrl: String? = null): KromiumEngineDownloadSource
+```
+
+Uses a static URL regardless of host platform, optionally verifying integrity against a remote checksum file (SHA-512 / SHA-256).
+
+- **Param** `bundleUrl: String` — Binary bundle download URL (.tar.gz or .zip).
+- **Param** `checksumUrl: String?` (default: `null`) — Optional SHA-512 or SHA-256 checksum URL.
+- **Returns:** `KromiumEngineDownloadSource`
+
+### `directUrl()` *(companion)*
+
+```kotlin
+@JvmStatic @JvmOverloads fun directUrl(bundleResolver: KromiumPlatformUrlResolver, checksumResolver: KromiumPlatformUrlResolver? = null): KromiumEngineDownloadSource
+```
+
+Uses dynamic platform resolvers to select the bundle and checksum URLs based on OS and CPU architecture.
+
+- **Param** `bundleResolver: KromiumPlatformUrlResolver` — Platform resolver for bundle URL.
+- **Param** `checksumResolver: KromiumPlatformUrlResolver?` (default: `null`) — Optional platform resolver for checksum URL.
+- **Returns:** `KromiumEngineDownloadSource`
+
+### `githubRelease()` *(companion)*
+
+```kotlin
+@JvmStatic @JvmOverloads fun githubRelease(repoOwner: String = "JetBrains", repoName: String = "JetBrainsRuntime", releaseTag: String? = null, apiBaseUrl: String = "https://api.github.com"): KromiumEngineDownloadSource
+```
+
+Resolves engine release assets from a GitHub Releases API endpoint.
+
+- **Param** `repoOwner: String` (default: `"JetBrains"`) — GitHub repository owner.
+- **Param** `repoName: String` (default: `"JetBrainsRuntime"`) — GitHub repository name.
+- **Param** `releaseTag: String?` (default: `null`) — Specific release tag or null for latest.
+- **Param** `apiBaseUrl: String` (default: `"https://api.github.com"`) — GitHub API base URL.
+- **Returns:** `KromiumEngineDownloadSource`
 
 
 ---
@@ -5990,7 +7624,12 @@ fun interface KromiumPlatformUrlResolver
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.bootstrap`
+- **Category:** Bootstrap & Runtime
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Resolves the download URL for a specific platform dynamically.
 
 ## Methods
 
@@ -6002,6 +7641,8 @@ fun resolveUrl(platform: KromiumPlatformInfo): String?
 
 Resolves the download URL for a specific platform dynamically.
 
+- **Param** `platform: KromiumPlatformInfo` — The detected host operating system and CPU architecture.
+- **Returns:** `String?`
 
 
 ---
@@ -6099,5 +7740,33 @@ enum class KromiumErrorCode
 
 - **Module:** `kromium-api`
 - **Package:** `org.daviante.kromium.api.error`
+- **Category:** Error Handling
 - **Since Version:** v1.0.0.150-b11
+
+## Description
+
+Standardized error codes for programmatic recovery and telemetry.
+
+## States & Variants
+
+| Variant | Declaration | Description |
+| :--- | :--- | :--- |
+| **`INITIALIZATION_ERROR`** | `KromiumErrorCode.INITIALIZATION_ERROR` | Failed to initialize native engine. |
+| **`UNSUPPORTED_PLATFORM`** | `KromiumErrorCode.UNSUPPORTED_PLATFORM` | The current OS/architecture is not supported. |
+| **`INSTALLATION_FAILED`** | `KromiumErrorCode.INSTALLATION_FAILED` | Failed to unpack or install the engine binaries. |
+| **`DOWNLOAD_DISABLED`** | `KromiumErrorCode.DOWNLOAD_DISABLED` | Engine download is disabled but binaries were not found. |
+| **`NO_BUNDLE_AVAILABLE`** | `KromiumErrorCode.NO_BUNDLE_AVAILABLE` | No binary bundle available for this platform. |
+| **`DOWNLOAD_FAILED`** | `KromiumErrorCode.DOWNLOAD_FAILED` | Failed to download engine binaries. |
+| **`CHECKSUM_MISMATCH`** | `KromiumErrorCode.CHECKSUM_MISMATCH` | Downloaded bundle checksum does not match expected hash. |
+| **`EXTRACTION_FAILED`** | `KromiumErrorCode.EXTRACTION_FAILED` | Failed to extract bundle archive. |
+| **`MALICIOUS_ARCHIVE`** | `KromiumErrorCode.MALICIOUS_ARCHIVE` | Zip Slip or path traversal detected in archive. |
+| **`BOOTSTRAP_FAILED`** | `KromiumErrorCode.BOOTSTRAP_FAILED` | Bootstrap sequence failed to locate or initialize engine. |
+| **`INSTALLATION_CORRUPTED`** | `KromiumErrorCode.INSTALLATION_CORRUPTED` | Existing installation files are corrupt or incomplete. |
+| **`JS_TIMEOUT`** | `KromiumErrorCode.JS_TIMEOUT` | JavaScript evaluation timed out. |
+| **`INVALID_CONFIG`** | `KromiumErrorCode.INVALID_CONFIG` | Provided configuration is invalid or missing required fields. |
+| **`PROXY_ERROR`** | `KromiumErrorCode.PROXY_ERROR` | Proxy configuration or authentication failed. |
+| **`PDF_PRINT_FAILED`** | `KromiumErrorCode.PDF_PRINT_FAILED` | PDF export operation failed. |
+| **`FRAMEWORK_REQUIRED`** | `KromiumErrorCode.FRAMEWORK_REQUIRED` | UI framework must be explicitly specified. |
+| **`CANVAS_NOT_AVAILABLE`** | `KromiumErrorCode.CANVAS_NOT_AVAILABLE` | Rendering surface canvas is not yet ready or visible. |
+| **`UNKNOWN`** | `KromiumErrorCode.UNKNOWN` | Unclassified error. |
 

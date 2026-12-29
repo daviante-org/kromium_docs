@@ -3,18 +3,18 @@
 > Load pre-extracted JCEF native binaries completely offline, configure a custom install directory, or download from an internal corporate mirror.
 
 - **Category:** Getting Started
-- **Read Time:** 5 min
-- **Last Updated:** 2026-12-06
+- **Read Time:** 6 min
+- **Last Updated:** 2026-12-29
 
 ## Overview
 
-By default, Kromium downloads and extracts the matching JetBrains JCEF native runtime automatically on first startup. For **air-gapped environments**, **slow/unreliable networks**, or **bundled desktop installers**, Kromium supports loading JCEF completely offline with zero network requests.
+By default (`KromiumEngineDownloadSource.Default`), Kromium downloads and extracts the matching JetBrains JCEF native runtime automatically on first startup. For **air-gapped environments**, **slow/unreliable networks**, or **bundled desktop installers**, Kromium supports loading JCEF completely offline with zero network requests.
 
 When valid native binaries are present in your configured `installDir`, Kromium detects them automatically (and self-heals `install.lock`), skipping the download step entirely.
 
 ## 1. Download & Extract the JCEF Runtime
 
-Download the matching JBR-with-JCEF archive for `v1.0.1.150-b21` from JetBrains' official CDN and extract it to a local folder:
+Download the matching JBR-with-JCEF archive for `v2.0.0.150-b26` (bundled JCEF API `150.0.14` / `api-1.21-263-b26`) from JetBrains' official CDN and extract it to a local folder:
 
 - **Windows (x64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-x64-b635.117.tar.gz`
 - **Windows (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-windows-aarch64-b635.117.tar.gz`
@@ -24,10 +24,13 @@ Download the matching JBR-with-JCEF archive for `v1.0.1.150-b21` from JetBrains'
 - **Linux (ARM64):** `https://cache-redirector.jetbrains.com/intellij-jbr/jbr_jcef-25.0.5.1-linux-aarch64-b635.117.tar.gz`
 
 ### Expected Extracted Layout
-Point `installDir` to the root folder containing the native binaries:
+Point `installDir` to the outer extracted root folder containing the native binaries:
 - **Windows:** `bin/jcef.dll` and `bin/libcef.dll` (or directly in the folder root)
-- **macOS:** `Contents/` (with `Contents/Frameworks/Chromium Embedded Framework.framework` and `Contents/Home/lib` — or `Frameworks/Chromium Embedded Framework.framework` directly)
+- **macOS:** Keep the extracted outer `Contents/` bundle intact (`Contents/Frameworks/Chromium Embedded Framework.framework`, `Contents/Home/lib`, and `Contents/_CodeSignature`). Starting in `v2.0.0.150-b26`, Kromium resolves `Contents/` bundle roots automatically while also remaining backward-compatible with pre-flattened `Frameworks/` + `Home/lib/` directories.
 - **Linux:** `lib/libcef.so` and `lib/libjcef.so` (or directly in the folder root)
+
+> [!INFO]
+> **Preserve Contents/_CodeSignature on Apple Silicon macOS:** Do not strip or flatten the outer Contents/ directory when packaging macOS JBR archives for Apple Silicon (arm64). Preserving Contents/_CodeSignature ensures macOS Gatekeeper and Apple Silicon code-signature verification succeed without triggering redundant startup re-downloads.
 
 ## 2. Configure Offline Mode (Manual Source)
 
@@ -94,8 +97,8 @@ For corporate networks or regional mirrors where direct downloads from JetBrains
 val downloadConfig = KromiumEngineDownloadConfig.builder()
     .source(
         KromiumEngineDownloadSource.directUrl(
-            bundleUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz",
-            checksumUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-x64-b635.117.tar.gz.checksum"
+            bundleUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-aarch64-b635.117.tar.gz",
+            checksumUrl = "https://mirror.internal.company.com/jcef/jbr_jcef-25.0.5.1-osx-aarch64-b635.117.tar.gz.checksum"
         )
     )
     .build()

@@ -54,7 +54,7 @@ Returns a new builder for KromiumConfig initialized with default values.
 
 | Exception | When Thrown |
 | :--- | :--- |
-| **`KromiumException.InvalidConfig`** |  |
+| **`KromiumException.InvalidConfig`** | When remoteDebuggingPort is not in 0..65535 or cachePath contains path traversal sequence ('..'). |
 
 ## Code Examples
 

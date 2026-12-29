@@ -212,6 +212,10 @@ function PortalContent() {
         list.push({ id: 'when-to-use', title: 'When to Use', depth: 2 });
       }
 
+      if (currentSymbol.constructors && currentSymbol.constructors.length > 0) {
+        list.push({ id: 'constructors', title: 'Constructors', depth: 2 });
+      }
+
       if (currentSymbol.options && currentSymbol.options.length > 0) {
         list.push({ id: 'configuration-options', title: 'Configuration Options', depth: 2 });
       }

@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT_DIR, 'public', 'data', 'versions', 'manifest.json');
 const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-const VERSION = manifest.latestVersion || 'v1.0.0.150-b16';
+const VERSION = manifest.latestVersion || 'v2.0.0.150-b26';
 const DATA_DIR = path.join(ROOT_DIR, 'public', 'data', 'versions', VERSION);
 const TOC_PATH = path.join(DATA_DIR, 'toc.json');
 const GUIDES_DIR = path.join(DATA_DIR, 'guides');
@@ -33,13 +33,19 @@ function formatGuideMarkdown(guide) {
   }
   md += `- **Category:** ${guide.category || 'Guides'}\n`;
   md += `- **Read Time:** ${guide.readTime || '5 min'}\n`;
-  md += `- **Last Updated:** ${guide.lastUpdated || '2026-10-01'}\n\n`;
+  md += `- **Last Updated:** ${guide.lastUpdated || '2026-12-29'}\n\n`;
 
   if (guide.sections && Array.isArray(guide.sections)) {
     for (const section of guide.sections) {
       md += `## ${section.title}\n\n`;
       if (section.content) {
         md += `${section.content.trim()}\n\n`;
+      }
+
+      if (section.callout && section.callout.message) {
+        const tag = (section.callout.type || 'note').toUpperCase();
+        const title = section.callout.title ? `**${section.callout.title}:** ` : '';
+        md += `> [!${tag}]\n> ${title}${section.callout.message.trim()}\n\n`;
       }
 
       if (section.codeTabs && section.codeTabs.length > 0) {
@@ -65,29 +71,73 @@ function formatGuideMarkdown(guide) {
   return md;
 }
 
-// Format an API symbol object into clean Markdown
-function formatSymbolMarkdown(sym) {
+// Format an API symbol object (both rich and compact schemas) into clean Markdown
+function formatSymbolMarkdown(sym, pkgTitle) {
+  const moduleName =
+    sym.module ||
+    (sym.package && sym.package.startsWith('org.daviante.kromium.compose')
+      ? 'kromium-compose'
+      : 'kromium-api');
+  const category = sym.category || pkgTitle;
+  const description = sym.description || sym.summary;
+
   let md = `# ${sym.name}\n\n`;
   md += `\`\`\`kotlin\n${sym.declaration}\n\`\`\`\n\n`;
-  md += `- **Module:** \`${sym.module || 'kromium-api'}\`\n`;
+  md += `- **Module:** \`${moduleName}\`\n`;
   if (sym.package) md += `- **Package:** \`${sym.package}\`\n`;
-  if (sym.category) md += `- **Category:** ${sym.category}\n`;
+  if (category) md += `- **Category:** ${category}\n`;
   if (sym.since) md += `- **Since Version:** ${sym.since}\n`;
   md += `\n`;
 
-  if (sym.description) {
-    md += `## Description\n\n${sym.description}\n\n`;
+  if (description) {
+    md += `## Description\n\n${description}\n\n`;
   }
 
   if (sym.whenToUse) {
     md += `### When to Use\n\n${sym.whenToUse}\n\n`;
   }
 
-  if (sym.variants && sym.variants.length > 0) {
+  if (sym.constructors && sym.constructors.length > 0) {
+    md += `## Constructors\n\n`;
+    for (const ctor of sym.constructors) {
+      md += `\`\`\`kotlin\n${ctor.signature}\n\`\`\`\n\n`;
+      if (ctor.description) {
+        md += `${ctor.description}\n\n`;
+      }
+      if (ctor.parameters && ctor.parameters.length > 0) {
+        for (const param of ctor.parameters) {
+          const defVal = param.defaultValue ? ` (default: \`${param.defaultValue}\`)` : '';
+          md += `- \`${param.name}: ${param.type}\`${defVal} — ${param.description || ''}\n`;
+        }
+        md += `\n`;
+      }
+    }
+  }
+
+  const variants =
+    sym.variants && sym.variants.length > 0
+      ? sym.variants
+      : sym.enumConstants && sym.enumConstants.length > 0
+        ? sym.enumConstants.map((ec) => ({
+            name: ec.name,
+            declaration: `${sym.name}.${ec.name}`,
+            description: ec.description || '',
+          }))
+        : sym.subclasses && sym.subclasses.length > 0
+          ? sym.subclasses.map((sc) => ({
+              name: sc.name.startsWith(`${sym.name}.`)
+                ? sc.name.slice(sym.name.length + 1)
+                : sc.name,
+              declaration: sc.name,
+              description: sc.description || '',
+            }))
+          : [];
+
+  if (variants.length > 0) {
     md += `## States & Variants\n\n`;
     md += `| Variant | Declaration | Description |\n`;
     md += `| :--- | :--- | :--- |\n`;
-    for (const v of sym.variants) {
+    for (const v of variants) {
       const cleanDesc = (v.description || '').replace(/\n/g, ' ');
       md += `| **\`${v.name}\`** | \`${v.declaration || v.name}\` | ${cleanDesc} |\n`;
     }
@@ -99,33 +149,65 @@ function formatSymbolMarkdown(sym) {
     md += `| Option | Type | Default | Description |\n`;
     md += `| :--- | :--- | :--- | :--- |\n`;
     for (const opt of sym.options) {
-      const cleanDesc = (opt.description || '').replace(/\n/g, ' ');
-      md += `| **\`${opt.name}\`** | \`${opt.type || ''}\` | \`${opt.default || ''}\` | ${cleanDesc} |\n`;
+      const cleanDesc = (opt.meaning || opt.description || '').replace(/\n/g, ' ');
+      const defVal = opt.defaultValue || opt.default || '—';
+      md += `| **\`${opt.name}\`** | \`${opt.type || ''}\` | \`${defVal}\` | ${cleanDesc} |\n`;
     }
     md += `\n`;
   }
 
-  if (sym.properties && sym.properties.length > 0) {
+  const baseProps = Array.isArray(sym.properties) ? sym.properties : [];
+  const companionProps = Array.isArray(sym.companionProperties)
+    ? sym.companionProperties.map((cp) => ({ ...cp, isCompanion: true }))
+    : [];
+  const allProps = [...baseProps, ...companionProps];
+
+  if (allProps.length > 0) {
     md += `## Properties\n\n`;
     md += `| Property | Type | Description |\n`;
     md += `| :--- | :--- | :--- |\n`;
-    for (const p of sym.properties) {
+    for (const p of allProps) {
       const cleanDesc = (p.description || '').replace(/\n/g, ' ');
-      md += `| **\`${p.name}\`** | \`${p.type || ''}\` | ${cleanDesc} |\n`;
+      const label = p.isCompanion ? `\`${p.name}\` *(companion)*` : `**\`${p.name}\`**`;
+      md += `| ${label} | \`${p.type || ''}\` | ${cleanDesc} |\n`;
     }
     md += `\n`;
   }
 
-  if (sym.methods && sym.methods.length > 0) {
+  const baseMethods = Array.isArray(sym.methods) ? sym.methods : [];
+  const companionMethods = Array.isArray(sym.companionMethods)
+    ? sym.companionMethods
+        .filter(
+          (cm) =>
+            !baseMethods.some(
+              (bm) =>
+                bm.name === cm.name &&
+                (bm.signature || '').replace(/^@JvmStatic\s+/, '') ===
+                  (cm.signature || '').replace(/^@JvmStatic\s+/, '')
+            )
+        )
+        .map((cm) => ({ ...cm, isCompanion: true }))
+    : [];
+  const allMethods = [...baseMethods, ...companionMethods];
+
+  if (allMethods.length > 0) {
     md += `## Methods\n\n`;
-    for (const m of sym.methods) {
-      md += `### \`${m.name}()\`\n\n`;
+    for (const m of allMethods) {
+      const scopeSuffix = m.isCompanion ? ' *(companion)*' : '';
+      md += `### \`${m.name}()\`${scopeSuffix}\n\n`;
       md += `\`\`\`kotlin\n${m.signature || m.name}\n\`\`\`\n\n`;
       if (m.description) {
         md += `${m.description}\n\n`;
       }
-      if (m.returns) {
-        md += `- **Returns:** \`${m.returns}\`\n`;
+      if (m.parameters && m.parameters.length > 0) {
+        for (const param of m.parameters) {
+          const defVal = param.defaultValue ? ` (default: \`${param.defaultValue}\`)` : '';
+          md += `- **Param** \`${param.name}: ${param.type}\`${defVal} — ${param.description || ''}\n`;
+        }
+      }
+      const ret = m.returns || m.returnType;
+      if (ret) {
+        md += `- **Returns:** \`${ret}\`\n`;
       }
       if (m.throws && m.throws.length > 0) {
         md += `- **Throws:** ${m.throws.map((t) => `\`${t}\``).join(', ')}\n`;
@@ -139,7 +221,8 @@ function formatSymbolMarkdown(sym) {
     md += `| Exception | When Thrown |\n`;
     md += `| :--- | :--- |\n`;
     for (const e of sym.exceptions) {
-      md += `| **\`${e.name}\`** | ${e.description || ''} |\n`;
+      const whenThrown = (e.whenThrown || e.description || '').replace(/\n/g, ' ');
+      md += `| **\`${e.name}\`** | ${whenThrown} |\n`;
     }
     md += `\n`;
   }
@@ -193,7 +276,7 @@ for (const pkg of packages) {
       continue;
     }
     const symbolData = JSON.parse(fs.readFileSync(symbolFilePath, 'utf8'));
-    const mdContent = formatSymbolMarkdown(symbolData);
+    const mdContent = formatSymbolMarkdown(symbolData, pkg.title);
     fs.writeFileSync(path.join(LLMS_API_DIR, `${entity.id}.md`), mdContent, 'utf8');
     generatedSymbols.push({ ...symbolData, pkgTitle: pkg.title });
   }
@@ -205,7 +288,8 @@ let llmsTxt = `# Kromium Documentation
 
 > Kromium is an ultra-performant, multiplatform Chromium Embedded Framework (CEF) desktop browser integration for Jetpack Compose, Java Swing, JavaFX, Eclipse SWT, and Pure AWT.
 
-- **Engine:** Chromium Embedded Framework (CEF) + JetBrains JCEF
+- **Engine:** Chromium Embedded Framework (CEF) + JetBrains JCEF (\`api-1.21-263-b26\`)
+- **Minimum Java Runtime:** JDK 21 LTS+ (projects locked to JDK 17 should pin to \`v1.0.1.150-b21\`)
 - **Rendering:** Decoupled Off-Screen Rendering (OSR) with direct BGRA pixel buffer streaming
 - **Desktop UI Frameworks:** Jetpack Compose Multiplatform, Java Swing, OpenJFX / JavaFX, Eclipse SWT, Pure Java AWT
 - **Supported Platforms:** Windows (x64, ARM64), macOS (Intel x64, Apple Silicon ARM64), Linux (x64, ARM64)
@@ -244,6 +328,7 @@ console.log('Generated public/llms.txt');
 // 4. Generate public/llms-full.txt
 let llmsFullTxt = `# Kromium Library — Complete Documentation Manual
 **Version:** ${VERSION}  
+**Minimum Java Runtime:** JDK 21 LTS+  
 **Package:** \`org.daviante.kromium\`  
 **Repository:** https://github.com/daviante-org/kromium  
 
@@ -262,7 +347,7 @@ llmsFullTxt += `\n\n# PART 2: COMPLETE API REFERENCE\n\n`;
 
 for (const sym of generatedSymbols) {
   llmsFullTxt += `\n---\n\n`;
-  llmsFullTxt += formatSymbolMarkdown(sym);
+  llmsFullTxt += formatSymbolMarkdown(sym, sym.pkgTitle);
 }
 
 fs.writeFileSync(path.join(PUBLIC_DIR, 'llms-full.txt'), llmsFullTxt, 'utf8');
@@ -300,7 +385,7 @@ let sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 for (const g of generatedGuides) {
   sitemapXml += `  <url>
     <loc>${SITE_URL}/guides/${g.id}</loc>
-    <lastmod>${g.lastUpdated || '2026-10-01'}</lastmod>
+    <lastmod>${g.lastUpdated || '2026-12-29'}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>\n`;

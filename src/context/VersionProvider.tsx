@@ -4,12 +4,18 @@ import { VersionManifest } from '../types/VersionManifest';
 import { VersionContext } from './VersionContext';
 
 export function VersionProvider({ children }: { children: ReactNode }) {
-  const [currentVersion, setCurrentVersion] = useState<string>('v1.0.1.150-b21');
+  const [currentVersion, setCurrentVersion] = useState<string>('v2.0.0.150-b26');
   const [versions, setVersions] = useState<VersionItem[]>([
+    {
+      version: 'v2.0.0.150-b26',
+      name: 'v2.0.0.150-b26',
+      isLatest: true,
+      releaseDate: '2026-12-29',
+    },
     {
       version: 'v1.0.1.150-b21',
       name: 'v1.0.1.150-b21',
-      isLatest: true,
+      isLatest: false,
       releaseDate: '2026-12-06',
     },
     {
@@ -43,7 +49,7 @@ export function VersionProvider({ children }: { children: ReactNode }) {
       releaseDate: '2026-09-26',
     },
   ]);
-  const [latestVersion, setLatestVersion] = useState<string>('v1.0.1.150-b21');
+  const [latestVersion, setLatestVersion] = useState<string>('v2.0.0.150-b26');
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {

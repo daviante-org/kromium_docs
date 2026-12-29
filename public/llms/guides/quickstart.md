@@ -4,30 +4,39 @@
 
 - **Category:** Getting Started
 - **Read Time:** 5 min
-- **Last Updated:** 2026-12-06
+- **Last Updated:** 2026-12-29
 
 ## Prerequisites
 
 Before integrating Kromium, ensure your environment meets the minimum runtime requirements:
-- **JDK:** Java 17 or higher (Java 21 LTS recommended, e.g., Eclipse Temurin).
+- **JDK:** Java 21 LTS or higher (e.g., Eclipse Temurin or JetBrains Runtime).
 - **Supported Operating Systems:**
   - **Windows:** 10 / 11 (x86_64, ARM64)
   - **macOS:** 12+ Monterey, Ventura, Sonoma, Sequoia (Intel x86_64, Apple Silicon ARM64)
   - **Linux:** Ubuntu 20.04+, Debian 11+, Fedora, Arch (x86_64, ARM64) with GTK 3+ installed.
 
+> [!WARNING]
+> **JDK 21+ Required (Starting in v2.0.0.150-b26):** Beginning with v2.0.0.150-b26, Kromium compiles to Java 21 LTS bytecode (class version 65.0) to align with active Java LTS support and upstream JetBrains Runtime / JCEF requirements. Projects remaining on JDK 17 should pin to 1.0.1.150-b21 or upgrade their runtime to JDK 21+.
+
 ## Adding Gradle Dependencies
 
-Add Kromium from Maven Central to your build.gradle.kts using either Gradle Version Catalog or direct coordinates.
+Add Kromium from Maven Central to your `build.gradle.kts` using either direct coordinates or a Gradle Version Catalog (`libs.versions.toml`).
+
+### build.gradle.kts
 
 ```kotlin
 // build.gradle.kts
+kotlin {
+    jvmToolchain(21)
+}
+
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    val kromiumVersion = "1.0.1.150-b21"
-    
+    val kromiumVersion = "2.0.0.150-b26"
+
     implementation("org.daviante.kromium:kromium-api:$kromiumVersion")
     implementation("org.daviante.kromium:kromium-provider-jcef:$kromiumVersion")
 
@@ -38,6 +47,20 @@ dependencies {
     // implementation("org.daviante.kromium:kromium-swt:$kromiumVersion")
     // implementation("org.daviante.kromium:kromium-awt:$kromiumVersion")
 }
+```
+
+### libs.versions.toml
+
+```toml
+[versions]
+kromium = "2.0.0.150-b26"
+
+[libraries]
+kromium-api = { module = "org.daviante.kromium:kromium-api", version.ref = "kromium" }
+kromium-provider-jcef = { module = "org.daviante.kromium:kromium-provider-jcef", version.ref = "kromium" }
+# Choose your UI canvas module:
+kromium-compose = { module = "org.daviante.kromium:kromium-compose", version.ref = "kromium" }
+# or kromium-swing, kromium-javafx, kromium-swt, kromium-awt
 ```
 
 ## Basic Engine Lifecycle & First Browser
@@ -55,7 +78,7 @@ val config = KromiumConfig.builder()
     .build()
 
 // 1. Instantiate and initialize engine
-val engine = Kromium.createEngine(config)
+val engine = Kromium.createEngine(config, JcefProvider)
 engine.initialize() // Suspends until native runtime is extracted and ready
 
 // 2. Create isolated client session
